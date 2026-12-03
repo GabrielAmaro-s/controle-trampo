@@ -1,0 +1,94 @@
+import Link from "next/link";
+import Shell from "@/components/Shell";
+import TabelaServicos from "@/components/TabelaServicos";
+import Grafico from "@/components/Grafico";
+import Variacao from "@/components/Variacao";
+import { sql, SELECT_SERVICO, type Servico } from "@/lib/db";
+import { totais, serie, resolverPeriodo, periodoAnterior } from "@/lib/relatorio";
+import { moeda, porcento } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
+
+export default async function Inicio() {
+  const mes = resolverPeriodo({ periodo: "mes" });
+  const semana = resolverPeriodo({ periodo: "semana" });
+  const ant = periodoAnterior(mes);
+
+  const [tm, ta, ts, s, ultimos, pendentes] = await Promise.all([
+    totais(mes.de, mes.ate),
+    totais(ant.de, ant.ate),
+    totais(semana.de, semana.ate),
+    serie(mes.de, mes.ate),
+    sql<Servico>(`${SELECT_SERVICO}\nORDER BY data DESC, id DESC\nLIMIT 8`),
+    sql<Servico>(`${SELECT_SERVICO}\nWHERE NOT pago\nORDER BY data`),
+  ]);
+  const margem = tm.faturamento ? (tm.lucro / tm.faturamento) * 100 : 0;
+  const aReceberTotal = pendentes.reduce((a, p) => a + p.total, 0);
+
+  return (
+    <Shell ativo="inicio">
+      <div className="cabecalho">
+        <div>
+          <h1>Resumo de {mes.titulo}</h1>
+          <p className="muted">Esta semana: {ts.qtd} serviço{ts.qtd === 1 ? "" : "s"}, {moeda(ts.faturamento)} faturados, {moeda(ts.lucro)} de lucro.</p>
+        </div>
+        <Link href="/servicos/novo" className="btn primario">+ Novo serviço</Link>
+      </div>
+
+      <section className="cards">
+        <div className="kpi">
+          <span>Faturamento</span>
+          <strong>{moeda(tm.faturamento)}</strong>
+          <Variacao atual={tm.faturamento} anterior={ta.faturamento} />
+        </div>
+        <div className="kpi destaque">
+          <span>Lucro</span>
+          <strong className={tm.lucro < 0 ? "neg" : ""}>{moeda(tm.lucro)}</strong>
+          <Variacao atual={tm.lucro} anterior={ta.lucro} />
+        </div>
+        <div className="kpi">
+          <span>Gastos (peças + outros)</span>
+          <strong>{moeda(tm.pecas_custo + tm.outros)}</strong>
+          <span className="var neutro">margem de {porcento(margem)}</span>
+        </div>
+        <div className="kpi">
+          <span>Serviços</span>
+          <strong>{tm.qtd}</strong>
+          <span className="var neutro">ticket médio {moeda(tm.qtd ? tm.faturamento / tm.qtd : 0)}</span>
+        </div>
+      </section>
+
+      {pendentes.length > 0 && (
+        <section className="card alerta">
+          <h2>A receber: {moeda(aReceberTotal)}</h2>
+          <p className="muted">
+            {pendentes.length} serviço{pendentes.length === 1 ? "" : "s"} ainda não pago{pendentes.length === 1 ? "" : "s"}:{" "}
+            {pendentes.slice(0, 6).map((p, i) => (
+              <span key={p.id}>
+                {i > 0 && ", "}
+                <Link href={`/servicos/${p.id}`}>{p.cliente} ({moeda(p.total)})</Link>
+              </span>
+            ))}
+            {pendentes.length > 6 && "..."}
+          </p>
+        </section>
+      )}
+
+      <section className="card">
+        <div className="card-topo">
+          <h2>Dia a dia no mês</h2>
+          <Link href="/relatorios" className="muted">Ver relatórios →</Link>
+        </div>
+        <Grafico pontos={s.pontos} />
+      </section>
+
+      <section className="card">
+        <div className="card-topo">
+          <h2>Últimos serviços</h2>
+          <Link href="/servicos" className="muted">Ver todos →</Link>
+        </div>
+        <TabelaServicos servicos={ultimos} />
+      </section>
+    </Shell>
+  );
+}

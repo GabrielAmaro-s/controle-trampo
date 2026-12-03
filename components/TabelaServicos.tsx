@@ -1,0 +1,48 @@
+import Link from "next/link";
+import type { Servico } from "@/lib/db";
+import { moeda, dataBR } from "@/lib/format";
+import { alternarPago } from "@/app/actions";
+
+export default function TabelaServicos({ servicos }: { servicos: Servico[] }) {
+  if (!servicos.length) return <p className="vazio">Nenhum serviço encontrado.</p>;
+  return (
+    <div className="tabela-wrap">
+      <table className="tabela">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Cliente</th>
+            <th>Serviço</th>
+            <th className="num">Custo</th>
+            <th className="num">Cobrado</th>
+            <th className="num">Lucro</th>
+            <th>Pagamento</th>
+          </tr>
+        </thead>
+        <tbody>
+          {servicos.map((s) => (
+            <tr key={s.id}>
+              <td data-l="Data">{dataBR(s.data)}</td>
+              <td data-l="Cliente"><Link href={`/servicos/${s.id}`}>{s.cliente}</Link></td>
+              <td data-l="Serviço">
+                <Link href={`/servicos/${s.id}`} className="desc">{s.descricao}</Link>
+                {s.peca && <small className="muted"> · {s.peca}</small>}
+              </td>
+              <td data-l="Custo" className="num muted">{moeda(s.custo_total)}</td>
+              <td data-l="Cobrado" className="num">{moeda(s.total)}</td>
+              <td data-l="Lucro" className={`num forte ${s.lucro < 0 ? "neg" : "pos"}`}>{moeda(s.lucro)}</td>
+              <td data-l="Pagamento">
+                <form action={alternarPago}>
+                  <input type="hidden" name="id" value={s.id} />
+                  <button className={`tag ${s.pago ? "ok" : "pend"}`} title="Clique para alternar">
+                    {s.pago ? "Pago" : "A receber"}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
