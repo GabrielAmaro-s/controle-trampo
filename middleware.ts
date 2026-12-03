@@ -3,7 +3,7 @@ import { tokenEsperado, COOKIE } from "@/lib/auth";
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (pathname.startsWith("/login")) return NextResponse.next();
+  if (pathname.startsWith("/login") || pathname === "/api/saude") return NextResponse.next();
 
   const esperado = await tokenEsperado();
   if (esperado && req.cookies.get(COOKIE)?.value === esperado) return NextResponse.next();
