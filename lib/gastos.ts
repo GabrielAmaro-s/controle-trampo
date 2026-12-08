@@ -1,14 +1,25 @@
 import { sql } from "@/lib/db";
 import { competenciaAtual, datasFatura, somaMes } from "@/lib/fatura";
 import { hoje } from "@/lib/format";
+import { totais } from "@/lib/relatorio";
 
 /**
  * Cada gasto vira uma linha por parcela. data_ref é a data da compra + i meses
  * (é o que conta no mês do painel); competencia é o mês da fatura do cartão.
  */
+export type Origem = "pessoal" | "empresa";
+
 export const PARCELAS_CTE = `
+lancs AS (
+  SELECT 'pessoal' AS origem, id, data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas
+  FROM gastos
+  UNION ALL
+  SELECT 'empresa' AS origem, id, data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas
+  FROM suprimentos
+),
 parcelas AS (
-  SELECT g.id,
+  SELECT g.origem,
+         g.id,
          g.descricao,
          g.categoria,
          g.forma_pagamento,
@@ -29,7 +40,7 @@ parcelas AS (
                + CASE WHEN EXTRACT(DAY FROM g.data) >= LEAST(c.dia_fechamento, EXTRACT(DAY FROM (DATE_TRUNC('month', g.data) + INTERVAL '1 month - 1 day'))) THEN 1 ELSE 0 END
                + CASE WHEN c.dia_vencimento <= c.dia_fechamento THEN 1 ELSE 0 END), 'YYYY-MM')
          END                                                          AS competencia
-  FROM gastos g
+  FROM lancs g
   LEFT JOIN cartoes c
          ON c.id = g.cartao_id
   CROSS JOIN LATERAL GENERATE_SERIES(0, g.parcelas - 1) AS s(i)
@@ -144,6 +155,7 @@ ORDER BY p.competencia DESC`,
 }
 
 export type Lancamento = {
+  origem: Origem;
   id: number;
   descricao: string;
   categoria: string;
@@ -159,16 +171,18 @@ export type Lancamento = {
   competencia: string | null;
 };
 
-export async function lancamentos(filtro: { de?: string; ate?: string; competencia?: string; cartaoId?: number }) {
+export async function lancamentos(filtro: { de?: string; ate?: string; competencia?: string; cartaoId?: number; origem?: Origem }) {
   const cond: string[] = [];
   const params: unknown[] = [];
+  if (filtro.origem) { params.push(filtro.origem); cond.push(`origem = $${params.length}`); }
   if (filtro.de) { params.push(filtro.de); cond.push(`data_ref >= $${params.length}`); }
   if (filtro.ate) { params.push(filtro.ate); cond.push(`data_ref <= $${params.length}`); }
   if (filtro.competencia) { params.push(filtro.competencia); cond.push(`competencia = $${params.length}`); }
   if (filtro.cartaoId) { params.push(filtro.cartaoId); cond.push(`cartao_id = $${params.length}`); }
   return sql<Lancamento>(
     `WITH ${PARCELAS_CTE}
-SELECT id,
+SELECT origem,
+       id,
        descricao,
        categoria,
        forma_pagamento,
@@ -195,7 +209,7 @@ export function limitesMes(ym: string) {
 }
 
 /** Totais por mês (data_ref) dos últimos n meses até `ym`. */
-export async function historico(ym: string, n = 6) {
+export async function historico(ym: string, n = 6, origem: Origem = "pessoal") {
   const inicio = somaMes(ym, -(n - 1));
   const { ate } = limitesMes(ym);
   const linhas = await sql<{ mes: string; total: number }>(
@@ -204,8 +218,9 @@ SELECT TO_CHAR(data_ref, 'YYYY-MM') AS mes,
        SUM(valor)::float8             AS total
 FROM parcelas
 WHERE data_ref BETWEEN $1 AND $2
+  AND origem = $3
 GROUP BY 1`,
-    [`${inicio}-01`, ate],
+    [`${inicio}-01`, ate, origem],
   );
   return Array.from({ length: n }, (_, i) => {
     const mes = somaMes(inicio, i);
@@ -217,11 +232,39 @@ export function mesValido(m?: string): string {
   return m && /^\d{4}-\d{2}$/.test(m) ? m : hoje().slice(0, 7);
 }
 
-export async function sugestoesGasto() {
-  const [cats, descs, forma] = await Promise.all([
-    sql<{ v: string }>(`SELECT categoria AS v\nFROM gastos\nGROUP BY categoria\nORDER BY COUNT(*) DESC`),
-    sql<{ v: string }>(`SELECT MIN(descricao) AS v\nFROM gastos\nGROUP BY LOWER(TRIM(descricao))\nORDER BY COUNT(*) DESC\nLIMIT 150`),
-    sql<{ v: string }>(`SELECT forma_pagamento AS v\nFROM gastos\nGROUP BY forma_pagamento\nORDER BY COUNT(*) DESC\nLIMIT 1`),
+export async function sugestoesGasto(origem: Origem = "pessoal") {
+  const t = origem === "empresa" ? "suprimentos" : "gastos";
+  const [cats, descs, forma, fornecedores] = await Promise.all([
+    sql<{ v: string }>(`SELECT categoria AS v\nFROM ${t}\nGROUP BY categoria\nORDER BY COUNT(*) DESC`),
+    sql<{ v: string }>(`SELECT MIN(descricao) AS v\nFROM ${t}\nGROUP BY LOWER(TRIM(descricao))\nORDER BY COUNT(*) DESC\nLIMIT 150`),
+    sql<{ v: string }>(`SELECT forma_pagamento AS v\nFROM ${t}\nGROUP BY forma_pagamento\nORDER BY COUNT(*) DESC\nLIMIT 1`),
+    origem === "empresa"
+      ? sql<{ v: string }>(`SELECT MIN(fornecedor) AS v\nFROM suprimentos\nWHERE fornecedor IS NOT NULL\nGROUP BY LOWER(TRIM(fornecedor))\nORDER BY COUNT(*) DESC\nLIMIT 100`)
+      : Promise.resolve([]),
   ]);
-  return { categoriasUsadas: cats.map((c) => c.v), descricoes: descs.map((d) => d.v), formaPadrao: forma[0]?.v ?? "pix" };
+  return {
+    categoriasUsadas: cats.map((c) => c.v),
+    descricoes: descs.map((d) => d.v),
+    formaPadrao: forma[0]?.v ?? "pix",
+    fornecedores: fornecedores.map((f) => f.v),
+  };
+}
+
+/** Despesas da empresa (suprimentos) no período, parcela por mês. */
+export async function despesasEmpresa(de: string, ate: string): Promise<number> {
+  const [r] = await sql<{ total: number }>(
+    `WITH ${PARCELAS_CTE}
+SELECT COALESCE(SUM(valor), 0)::float8 AS total
+FROM parcelas
+WHERE origem = 'empresa'
+  AND data_ref BETWEEN $1 AND $2`,
+    [de, ate],
+  );
+  return r.total;
+}
+
+/** Lucro dos serviços menos suprimentos da empresa. */
+export async function lucroReal(de: string, ate: string) {
+  const [t, despesas] = await Promise.all([totais(de, ate), despesasEmpresa(de, ate)]);
+  return { servicos: t.lucro, despesas, real: t.lucro - despesas };
 }

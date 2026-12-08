@@ -5,6 +5,7 @@ import Variacao from "@/components/Variacao";
 import BotaoImprimir from "@/components/BotaoImprimir";
 import { totais, serie, topClientes, topServicos, resolverPeriodo, periodoAnterior } from "@/lib/relatorio";
 import { moeda, porcento, dataBR } from "@/lib/format";
+import { despesasEmpresa } from "@/lib/gastos";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,9 @@ const ATALHOS = [
 export default async function Relatorios({ searchParams }: { searchParams: Promise<{ periodo?: string; de?: string; ate?: string }> }) {
   const p = resolverPeriodo(await searchParams);
   const ant = periodoAnterior(p);
-  const [t, ta, s, clientes, servicos] = await Promise.all([
+  const [desp, despAnt, t, ta, s, clientes, servicos] = await Promise.all([
+    despesasEmpresa(p.de, p.ate),
+    despesasEmpresa(ant.de, ant.ate),
     totais(p.de, p.ate),
     totais(ant.de, ant.ate),
     serie(p.de, p.ate),
@@ -30,7 +33,9 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
   ]);
 
   const ganhoPecas = t.pecas_venda - t.pecas_custo;
-  const margem = t.faturamento ? (t.lucro / t.faturamento) * 100 : 0;
+  const real = t.lucro - desp;
+  const realAnt = ta.lucro - despAnt;
+  const margem = t.faturamento ? (real / t.faturamento) * 100 : 0;
   const margemPecas = t.pecas_custo ? (ganhoPecas / t.pecas_custo) * 100 : 0;
   const pctMaoObra = t.lucro > 0 ? (t.mao_obra / (t.mao_obra + Math.max(ganhoPecas, 0))) * 100 : 0;
   const comparar = p.chave !== "tudo";
@@ -54,6 +59,8 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
     if (t.pecas_custo > 0) dicas.push(`Nas peças tu gastou ${moeda(t.pecas_custo)} e cobrou ${moeda(t.pecas_venda)}, um acréscimo médio de ${porcento(margemPecas)}.`);
     if (t.lucro > 0) dicas.push(`${porcento(pctMaoObra)} do teu ganho veio da mão de obra e ${porcento(100 - pctMaoObra)} da revenda de peças.`);
     if (servicos[0]) dicas.push(`O serviço que mais deu lucro foi "${servicos[0].descricao}" (${moeda(servicos[0].lucro)} em ${servicos[0].qtd}x).`);
+    if (desp > 0)
+      dicas.push(`Suprimentos da empresa somaram ${moeda(desp)}, ${porcento(t.lucro > 0 ? (desp / t.lucro) * 100 : 0)} do lucro dos serviços.`);
     if (t.outros > 0) dicas.push(`Outros gastos (deslocamento, material) somaram ${moeda(t.outros)}, ${porcento((t.outros / t.faturamento) * 100)} do faturamento.`);
   }
 
@@ -89,12 +96,12 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
           {comparar && <Variacao atual={t.faturamento} anterior={ta.faturamento} />}
         </div>
         <div className="kpi destaque">
-          <span>Lucro</span>
-          <strong className={t.lucro < 0 ? "neg" : ""}>{moeda(t.lucro)}</strong>
-          {comparar && <Variacao atual={t.lucro} anterior={ta.lucro} />}
+          <span>Lucro real</span>
+          <strong className={real < 0 ? "neg" : ""}>{moeda(real)}</strong>
+          {comparar && <Variacao atual={real} anterior={realAnt} />}
         </div>
         <div className="kpi">
-          <span>Margem de lucro</span>
+          <span>Margem real</span>
           <strong>{porcento(margem)}</strong>
           <span className="var neutro">do que entrou, ficou contigo</span>
         </div>
@@ -106,7 +113,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
       </section>
 
       <section className="card">
-        <h2>Evolução por {s.unidade}</h2>
+        <h2>Evolução por {s.unidade} <small className="muted pequeno-txt">(lucro dos serviços, antes dos suprimentos)</small></h2>
         {t.qtd ? <Grafico pontos={s.pontos} /> : <p className="vazio">Nenhum serviço nesse período.</p>}
       </section>
 
@@ -120,7 +127,9 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
               <tr className="sub"><td>Total que entrou</td><td className="num">{moeda(t.faturamento)}</td></tr>
               <tr><td>Custo das peças</td><td className="num neg">− {moeda(t.pecas_custo)}</td></tr>
               <tr><td>Outros gastos</td><td className="num neg">− {moeda(t.outros)}</td></tr>
-              <tr className="sub"><td>Lucro</td><td className={`num ${t.lucro < 0 ? "neg" : "pos"}`}>{moeda(t.lucro)}</td></tr>
+              <tr className="sub"><td>Lucro dos serviços</td><td className={`num ${t.lucro < 0 ? "neg" : "pos"}`}>{moeda(t.lucro)}</td></tr>
+              <tr><td><a className="sublinhado" href={`/suprimentos?mes=${p.ate.slice(0, 7)}`}>Suprimentos da empresa</a></td><td className="num neg">− {moeda(desp)}</td></tr>
+              <tr className="sub"><td>Lucro real</td><td className={`num ${real < 0 ? "neg" : "pos"}`}>{moeda(real)}</td></tr>
               <tr><td className="muted">Ganho só nas peças</td><td className="num muted">{moeda(ganhoPecas)}</td></tr>
               <tr><td className="muted">Ainda a receber</td><td className="num muted">{moeda(t.a_receber)}</td></tr>
             </tbody>

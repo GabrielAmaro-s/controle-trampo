@@ -84,7 +84,7 @@ export default async function CartaoDetalhe({ params, searchParams }: { params: 
                 <button className={`btn ${sel.paga ? "" : "primario"}`}>{sel.paga ? "Desmarcar pagamento" : "Marcar fatura como paga"}</button>
               </form>
             )}
-            <ListaGastos itens={itens} dataCompra />
+            <ListaGastos itens={itens} dataCompra mostrarOrigem />
           </section>
         )}
       </div>

@@ -1,8 +1,7 @@
 import Shell from "@/components/Shell";
 import SubNav from "@/components/gastos/SubNav";
 import PainelGastos from "@/components/gastos/PainelGastos";
-import { lancamentos, historico, limitesMes, mesValido, cartoesComFatura } from "@/lib/gastos";
-import { totais } from "@/lib/relatorio";
+import { lancamentos, historico, limitesMes, mesValido, cartoesComFatura, lucroReal } from "@/lib/gastos";
 import { somaMes } from "@/lib/fatura";
 import { hoje } from "@/lib/format";
 
@@ -14,11 +13,11 @@ export default async function Gastos({ searchParams }: { searchParams: Promise<{
   const lm = limitesMes(mes);
   const la = limitesMes(somaMes(mes, -1));
   const [atual, anterior, hist, cartoes, servicos] = await Promise.all([
-    lancamentos({ de: lm.de, ate: lm.ate }),
-    lancamentos({ de: la.de, ate: la.ate }),
+    lancamentos({ de: lm.de, ate: lm.ate, origem: "pessoal" }),
+    lancamentos({ de: la.de, ate: la.ate, origem: "pessoal" }),
     historico(mes, 6),
     cartoesComFatura(),
-    totais(lm.de, lm.ate),
+    lucroReal(lm.de, lm.ate),
   ]);
   return (
     <Shell ativo="gastos">
@@ -31,7 +30,7 @@ export default async function Gastos({ searchParams }: { searchParams: Promise<{
         anterior={anterior}
         historico={hist}
         cartoes={cartoes}
-        lucroServicos={servicos.lucro}
+        lucroServicos={servicos.real}
         diasMes={lm.dias}
         diasMesAnterior={la.dias}
       />

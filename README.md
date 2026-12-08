@@ -10,6 +10,13 @@ Controle simples de serviços de informática: cadastro de serviços, cálculo a
 - Exportação para planilha (CSV que abre no Excel) e impressão/PDF.
 - Login com usuário e senha definidos nas variáveis de ambiente.
 
+### Suprimentos (despesas da empresa)
+
+- Compras para a empresa com categoria, fornecedor, quantidade × valor unitário (total calculado) e forma de pagamento.
+- Usa os mesmos cartões: compra da empresa no crédito também soma na fatura, marcada como "Empresa".
+- Os suprimentos descontam do lucro dos serviços: Início e Relatórios mostram o **lucro real**.
+- Painel do mês com comparação ao mês anterior e lista de compras com filtro por fornecedor.
+
 ### Gastos pessoais
 
 - Lançamento com categoria, forma de pagamento (Pix, débito, crédito, dinheiro, boleto) e parcelas no crédito.

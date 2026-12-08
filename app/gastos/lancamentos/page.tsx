@@ -14,7 +14,7 @@ export default async function Lancamentos({ searchParams }: { searchParams: SP }
   const sp = await searchParams;
   const mes = mesValido(sp.mes);
   const { de, ate } = limitesMes(mes);
-  const [todos, cartoes] = await Promise.all([lancamentos({ de, ate }), listarCartoes()]);
+  const [todos, cartoes] = await Promise.all([lancamentos({ de, ate, origem: "pessoal" }), listarCartoes()]);
   const categorias = [...new Set(todos.map((l) => l.categoria))].sort();
   const q = sp.q?.trim().toLowerCase();
   const itens = todos.filter(

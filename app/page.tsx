@@ -6,6 +6,7 @@ import Variacao from "@/components/Variacao";
 import { sql, SELECT_SERVICO, type Servico } from "@/lib/db";
 import { totais, serie, resolverPeriodo, periodoAnterior } from "@/lib/relatorio";
 import { moeda, porcento } from "@/lib/format";
+import { despesasEmpresa } from "@/lib/gastos";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,9 @@ export default async function Inicio() {
   const semana = resolverPeriodo({ periodo: "semana" });
   const ant = periodoAnterior(mes);
 
-  const [tm, ta, ts, s, ultimos, pendentes] = await Promise.all([
+  const [dm, da, tm, ta, ts, s, ultimos, pendentes] = await Promise.all([
+    despesasEmpresa(mes.de, mes.ate),
+    despesasEmpresa(ant.de, ant.ate),
     totais(mes.de, mes.ate),
     totais(ant.de, ant.ate),
     totais(semana.de, semana.ate),
@@ -22,7 +25,9 @@ export default async function Inicio() {
     sql<Servico>(`${SELECT_SERVICO}\nORDER BY data DESC, id DESC\nLIMIT 8`),
     sql<Servico>(`${SELECT_SERVICO}\nWHERE NOT pago\nORDER BY data`),
   ]);
-  const margem = tm.faturamento ? (tm.lucro / tm.faturamento) * 100 : 0;
+  const real = tm.lucro - dm;
+  const realAnt = ta.lucro - da;
+  const margem = tm.faturamento ? (real / tm.faturamento) * 100 : 0;
   const aReceberTotal = pendentes.reduce((a, p) => a + p.total, 0);
 
   return (
@@ -42,14 +47,16 @@ export default async function Inicio() {
           <Variacao atual={tm.faturamento} anterior={ta.faturamento} />
         </div>
         <div className="kpi destaque">
-          <span>Lucro</span>
-          <strong className={tm.lucro < 0 ? "neg" : ""}>{moeda(tm.lucro)}</strong>
-          <Variacao atual={tm.lucro} anterior={ta.lucro} />
+          <span>Lucro real</span>
+          <strong className={real < 0 ? "neg" : ""}>{moeda(real)}</strong>
+          <Variacao atual={real} anterior={realAnt} />
         </div>
         <div className="kpi">
-          <span>Gastos (peças + outros)</span>
-          <strong>{moeda(tm.pecas_custo + tm.outros)}</strong>
-          <span className="var neutro">margem de {porcento(margem)}</span>
+          <span>Custos (peças, gastos e suprimentos)</span>
+          <strong>{moeda(tm.pecas_custo + tm.outros + dm)}</strong>
+          <span className="var neutro">
+            <Link href="/suprimentos" className="sublinhado">suprimentos {moeda(dm)}</Link> · margem {porcento(margem)}
+          </span>
         </div>
         <div className="kpi">
           <span>Serviços</span>

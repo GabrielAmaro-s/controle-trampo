@@ -12,12 +12,15 @@ const dia = (v: FormDataEntryValue | null) => {
   return n >= 1 && n <= 31 ? n : null;
 };
 
-export async function salvarGasto(_: unknown, form: FormData): Promise<{ erro?: string }> {
+type Destino = "pessoal" | "empresa";
+
+async function salvarLancamento(destino: Destino, form: FormData): Promise<{ erro?: string }> {
+  const empresa = destino === "empresa";
   const id = Number(form.get("id")) || null;
   const descricao = texto(form.get("descricao"));
   const valor = numero(form.get("valor"));
   const forma = texto(form.get("forma_pagamento"));
-  if (!descricao) return { erro: "Descreva o gasto." };
+  if (!descricao) return { erro: empresa ? "Diga o que foi comprado." : "Descreva o gasto." };
   if (valor <= 0) return { erro: "Informe um valor maior que zero." };
   if (!FORMAS.some((f) => f.id === forma)) return { erro: "Escolha a forma de pagamento." };
 
@@ -34,10 +37,38 @@ export async function salvarGasto(_: unknown, form: FormData): Promise<{ erro?: 
   }
   const obs = texto(form.get("observacao")) || null;
 
-  const valores = [data, descricao, categoria, valor, forma, cartaoId, parcelas, obs];
-  if (id) {
-    await sql(
-      `UPDATE gastos
+  if (empresa) {
+    const fornecedor = texto(form.get("fornecedor")) || null;
+    const qtd = numero(form.get("quantidade")) > 0 ? numero(form.get("quantidade")) : 1;
+    const valores = [data, descricao, categoria, valor, forma, cartaoId, parcelas, obs, fornecedor, qtd];
+    if (id) {
+      await sql(
+        `UPDATE suprimentos
+SET data            = $1,
+    descricao       = $2,
+    categoria       = $3,
+    valor           = $4,
+    forma_pagamento = $5,
+    cartao_id       = $6,
+    parcelas        = $7,
+    observacao      = $8,
+    fornecedor      = $9,
+    quantidade      = $10
+WHERE id = $11`,
+        [...valores, id],
+      );
+    } else {
+      await sql(
+        `INSERT INTO suprimentos (data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas, observacao, fornecedor, quantidade)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+        valores,
+      );
+    }
+  } else {
+    const valores = [data, descricao, categoria, valor, forma, cartaoId, parcelas, obs];
+    if (id) {
+      await sql(
+        `UPDATE gastos
 SET data            = $1,
     descricao       = $2,
     categoria       = $3,
@@ -47,17 +78,34 @@ SET data            = $1,
     parcelas        = $7,
     observacao      = $8
 WHERE id = $9`,
-      [...valores, id],
-    );
-  } else {
-    await sql(
-      `INSERT INTO gastos (data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas, observacao)
+        [...valores, id],
+      );
+    } else {
+      await sql(
+        `INSERT INTO gastos (data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas, observacao)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      valores,
-    );
+        valores,
+      );
+    }
   }
-  revalidatePath("/gastos", "layout");
-  redirect(form.get("continuar") === "1" ? `/gastos/novo?ok=${Date.now()}` : `/gastos?mes=${data.slice(0, 7)}&ok=1`);
+  revalidatePath("/", "layout");
+  const base = empresa ? "/suprimentos" : "/gastos";
+  redirect(form.get("continuar") === "1" ? `${base}/novo?ok=${Date.now()}` : `${base}?mes=${data.slice(0, 7)}&ok=1`);
+}
+
+export async function salvarGasto(_: unknown, form: FormData) {
+  return salvarLancamento("pessoal", form);
+}
+
+export async function salvarSuprimento(_: unknown, form: FormData) {
+  return salvarLancamento("empresa", form);
+}
+
+export async function excluirSuprimento(form: FormData) {
+  const id = Number(form.get("id"));
+  if (id) await sql(`DELETE FROM suprimentos WHERE id = $1`, [id]);
+  revalidatePath("/", "layout");
+  redirect("/suprimentos/lancamentos");
 }
 
 export async function excluirGasto(form: FormData) {

@@ -63,6 +63,22 @@ CREATE TABLE IF NOT EXISTS gastos (
 );
 CREATE INDEX IF NOT EXISTS gastos_data_idx ON gastos (data);
 
+CREATE TABLE IF NOT EXISTS suprimentos (
+  id              SERIAL PRIMARY KEY,
+  data            DATE NOT NULL DEFAULT CURRENT_DATE,
+  descricao       TEXT NOT NULL,
+  categoria       TEXT NOT NULL DEFAULT 'Outros',
+  fornecedor      TEXT,
+  quantidade      NUMERIC(10,2) NOT NULL DEFAULT 1 CHECK (quantidade > 0),
+  valor           NUMERIC(12,2) NOT NULL CHECK (valor >= 0),
+  forma_pagamento TEXT NOT NULL DEFAULT 'pix',
+  cartao_id       INT REFERENCES cartoes(id) ON DELETE SET NULL,
+  parcelas        INT NOT NULL DEFAULT 1 CHECK (parcelas BETWEEN 1 AND 48),
+  observacao      TEXT,
+  criado_em       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS suprimentos_data_idx ON suprimentos (data);
+
 CREATE TABLE IF NOT EXISTS faturas_pagas (
   cartao_id   INT NOT NULL REFERENCES cartoes(id) ON DELETE CASCADE,
   competencia DATE NOT NULL,

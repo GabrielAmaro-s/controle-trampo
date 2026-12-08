@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
-import { salvarGasto } from "@/app/gastos/actions";
-import { FORMAS, CATEGORIAS, competencia, datasFatura, mesCurto, valorParcela } from "@/lib/fatura";
+import { salvarGasto, salvarSuprimento } from "@/app/gastos/actions";
+import { FORMAS, CATEGORIAS, CATEGORIAS_EMPRESA, competencia, datasFatura, mesCurto, valorParcela } from "@/lib/fatura";
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const dataBR = (iso: string) => iso.split("-").reverse().join("/");
@@ -37,9 +37,13 @@ export type GastoEdicao = {
   cartao_id: number | null;
   parcelas: number;
   observacao: string | null;
+  fornecedor?: string | null;
+  quantidade?: number;
 };
 
 type Props = {
+  modo?: "pessoal" | "empresa";
+  fornecedores?: string[];
   gasto?: GastoEdicao;
   hoje: string;
   cartoes: CartaoOpcao[];
@@ -48,8 +52,14 @@ type Props = {
   formaPadrao: string;
 };
 
-export default function GastoForm({ gasto, hoje, cartoes, categoriasUsadas, descricoes, formaPadrao }: Props) {
-  const [estado, acao, enviando] = useActionState(salvarGasto, {});
+const fmt2 = (n: number) => (Math.round(n * 100) / 100).toFixed(2).replace(".", ",");
+const fmtQtd = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",");
+
+export default function GastoForm({ gasto, hoje, cartoes, categoriasUsadas, descricoes, formaPadrao, modo = "pessoal", fornecedores = [] }: Props) {
+  const empresa = modo === "empresa";
+  const [estado, acao, enviando] = useActionState(empresa ? salvarSuprimento : salvarGasto, {});
+  const [qtd, setQtd] = useState(gasto?.quantidade ? fmtQtd(gasto.quantidade) : "1");
+  const [unit, setUnit] = useState(gasto && gasto.quantidade ? fmt2(gasto.valor / gasto.quantidade) : "");
   const [data, setData] = useState(gasto?.data ?? hoje);
   const [valor, setValor] = useState(gasto ? gasto.valor.toFixed(2).replace(".", ",") : "");
   const [forma, setForma] = useState(gasto?.forma_pagamento ?? formaPadrao);
@@ -58,9 +68,10 @@ export default function GastoForm({ gasto, hoje, cartoes, categoriasUsadas, desc
   const [categoria, setCategoria] = useState(gasto?.categoria ?? "");
 
   const categorias = useMemo(() => {
-    const extras = categoriasUsadas.filter((c) => !CATEGORIAS.includes(c));
-    return [...CATEGORIAS.filter((c) => c !== "Outros"), ...extras, "Outros"];
-  }, [categoriasUsadas]);
+    const base = empresa ? CATEGORIAS_EMPRESA : CATEGORIAS;
+    const extras = categoriasUsadas.filter((c) => !base.includes(c));
+    return [...base.filter((c) => c !== "Outros"), ...extras, "Outros"];
+  }, [categoriasUsadas, empresa]);
 
   const cartao = cartoes.find((c) => c.id === cartaoId);
   const total = parse(valor);
@@ -80,21 +91,86 @@ export default function GastoForm({ gasto, hoje, cartoes, categoriasUsadas, desc
     <form action={acao} className="card form">
       {gasto && <input type="hidden" name="id" value={gasto.id} />}
 
-      <div className="grid2">
-        <label>
-          Valor
-          <input name="valor" inputMode="decimal" placeholder="0,00" value={valor} onChange={(e) => setValor(e.target.value)} required autoFocus={!gasto} className="valor-grande" />
-        </label>
-        <label>
-          Data
-          <input type="date" name="data" value={data} onChange={(e) => setData(e.target.value)} required />
-        </label>
-      </div>
+      {empresa ? (
+        <>
+          <div className="grid2">
+            <label>
+              O que foi comprado
+              <input name="descricao" list="lista-desc-gastos" defaultValue={gasto?.descricao} placeholder="Ex.: Pasta térmica, chave Philips, pendrives" required autoComplete="off" autoFocus={!gasto} />
+            </label>
+            <label>
+              Data
+              <input type="date" name="data" value={data} onChange={(e) => setData(e.target.value)} required />
+            </label>
+          </div>
+          <div className="grid3">
+            <label>
+              Quantidade
+              <input
+                name="quantidade"
+                inputMode="decimal"
+                value={qtd}
+                onChange={(e) => {
+                  setQtd(e.target.value);
+                  const q = parse(e.target.value), u = parse(unit);
+                  if (q > 0 && u > 0) setValor(fmt2(q * u));
+                }}
+              />
+            </label>
+            <label>
+              Valor unitário
+              <input
+                inputMode="decimal"
+                placeholder="0,00"
+                value={unit}
+                onChange={(e) => {
+                  setUnit(e.target.value);
+                  const q = parse(qtd) || 1, u = parse(e.target.value);
+                  setValor(u ? fmt2(q * u) : "");
+                }}
+              />
+            </label>
+            <label>
+              Valor total
+              <input
+                name="valor"
+                inputMode="decimal"
+                placeholder="0,00"
+                value={valor}
+                required
+                className="valor-grande"
+                onChange={(e) => {
+                  setValor(e.target.value);
+                  const q = parse(qtd) || 1, t = parse(e.target.value);
+                  setUnit(t ? fmt2(t / q) : "");
+                }}
+              />
+            </label>
+          </div>
+          <label>
+            Fornecedor / loja <span className="muted">(opcional)</span>
+            <input name="fornecedor" list="lista-fornecedores" defaultValue={gasto?.fornecedor ?? ""} placeholder="Ex.: Kabum, Mercado Livre, loja do centro" autoComplete="off" />
+          </label>
+        </>
+      ) : (
+        <>
+          <div className="grid2">
+            <label>
+              Valor
+              <input name="valor" inputMode="decimal" placeholder="0,00" value={valor} onChange={(e) => setValor(e.target.value)} required autoFocus={!gasto} className="valor-grande" />
+            </label>
+            <label>
+              Data
+              <input type="date" name="data" value={data} onChange={(e) => setData(e.target.value)} required />
+            </label>
+          </div>
 
-      <label>
-        Descrição
-        <input name="descricao" list="lista-desc-gastos" defaultValue={gasto?.descricao} placeholder="Ex.: Mercado, Uber, Netflix" required autoComplete="off" />
-      </label>
+          <label>
+            Descrição
+            <input name="descricao" list="lista-desc-gastos" defaultValue={gasto?.descricao} placeholder="Ex.: Mercado, Uber, Netflix" required autoComplete="off" />
+          </label>
+        </>
+      )}
 
       <div className="campo">
         <span className="rotulo">Categoria</span>
@@ -106,6 +182,11 @@ export default function GastoForm({ gasto, hoje, cartoes, categoriasUsadas, desc
           ))}
         </div>
         <input name="categoria" value={categoria} onChange={(e) => setCategoria(e.target.value)} placeholder="Ou digite uma categoria nova" />
+        {empresa && categoria === "Peças para estoque" && (
+          <p className="dica">
+            Use para peças compradas para ter em estoque. Se a peça foi comprada para um serviço específico, lance o custo dentro do próprio serviço, senão ela conta duas vezes.
+          </p>
+        )}
       </div>
 
       <div className="campo">
@@ -186,7 +267,7 @@ export default function GastoForm({ gasto, hoje, cartoes, categoriasUsadas, desc
 
       <div className="acoes">
         <button type="submit" className="btn primario" disabled={enviando}>
-          {enviando ? "Salvando..." : gasto ? "Salvar alterações" : "Salvar gasto"}
+          {enviando ? "Salvando..." : gasto ? "Salvar alterações" : empresa ? "Salvar suprimento" : "Salvar gasto"}
         </button>
         {!gasto && (
           <button type="submit" name="continuar" value="1" className="btn" disabled={enviando}>
@@ -196,6 +277,7 @@ export default function GastoForm({ gasto, hoje, cartoes, categoriasUsadas, desc
       </div>
 
       <datalist id="lista-desc-gastos">{descricoes.map((d) => <option key={d} value={d} />)}</datalist>
+      {empresa && <datalist id="lista-fornecedores">{fornecedores.map((f) => <option key={f} value={f} />)}</datalist>}
     </form>
   );
 }

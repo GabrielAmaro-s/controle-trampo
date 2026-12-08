@@ -2,8 +2,7 @@ import Link from "next/link";
 import Shell from "@/components/Shell";
 import SubNav from "@/components/gastos/SubNav";
 import BotaoImprimir from "@/components/BotaoImprimir";
-import { lancamentos, limitesMes, mesValido, listarCartoes, historico, type Lancamento } from "@/lib/gastos";
-import { totais } from "@/lib/relatorio";
+import { lancamentos, limitesMes, mesValido, listarCartoes, historico, lucroReal, type Lancamento } from "@/lib/gastos";
 import { somaMes, mesLongo, mesCurto, nomeForma, datasFatura } from "@/lib/fatura";
 import { moeda, dataBR, hoje } from "@/lib/format";
 
@@ -32,11 +31,11 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
   const lm = limitesMes(mes);
   const la = limitesMes(ant);
   const [atual, anterior, cartoes, serv, servAnt, hist] = await Promise.all([
-    lancamentos({ de: lm.de, ate: lm.ate }),
-    lancamentos({ de: la.de, ate: la.ate }),
+    lancamentos({ de: lm.de, ate: lm.ate, origem: "pessoal" }),
+    lancamentos({ de: la.de, ate: la.ate, origem: "pessoal" }),
     listarCartoes(),
-    totais(lm.de, lm.ate),
-    totais(la.de, la.ate),
+    lucroReal(lm.de, lm.ate),
+    lucroReal(la.de, la.ate),
     historico(mes, 6),
   ]);
   const faturasMes = await Promise.all(cartoes.map(async (c) => ({ c, itens: await lancamentos({ competencia: mes, cartaoId: c.id }) })));
@@ -93,14 +92,14 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
           </span>
         </div>
         <div className="kpi">
-          <span>Lucro dos serviços</span>
-          <strong>{moeda(serv.lucro)}</strong>
-          <span className="var neutro">{mesCurto(ant)}: {moeda(servAnt.lucro)}</span>
+          <span>Lucro real da empresa</span>
+          <strong>{moeda(serv.real)}</strong>
+          <span className="var neutro">{mesCurto(ant)}: {moeda(servAnt.real)}</span>
         </div>
         <div className="kpi">
           <span>Sobrou (lucro − gastos)</span>
-          <strong className={serv.lucro - tA < 0 ? "neg" : "pos"}>{moeda(serv.lucro - tA)}</strong>
-          <span className="var neutro">{mesCurto(ant)}: {moeda(servAnt.lucro - tB)}</span>
+          <strong className={serv.real - tA < 0 ? "neg" : "pos"}>{moeda(serv.real - tA)}</strong>
+          <span className="var neutro">{mesCurto(ant)}: {moeda(servAnt.real - tB)}</span>
         </div>
         <div className="kpi">
           <span>Média dos meses anteriores</span>

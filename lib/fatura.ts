@@ -32,6 +32,20 @@ export const CATEGORIAS = [
   "Outros",
 ];
 
+export const CATEGORIAS_EMPRESA = [
+  "Ferramentas",
+  "Material de consumo",
+  "Peças para estoque",
+  "Equipamentos",
+  "Software e licenças",
+  "Internet e telefone",
+  "Transporte",
+  "Marketing",
+  "Espaço e aluguel",
+  "Impostos e taxas",
+  "Outros",
+];
+
 const ultimoDia = (ano: number, mes1: number) => new Date(Date.UTC(ano, mes1, 0)).getUTCDate();
 const pad = (n: number) => String(n).padStart(2, "0");
 

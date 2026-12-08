@@ -23,6 +23,9 @@ type Props = {
   lucroServicos: number;
   diasMes: number;
   diasMesAnterior: number;
+  modo?: "pessoal" | "empresa";
+  /** só empresa: lucro dos serviços antes dos suprimentos */
+  lucroBruto?: number;
 };
 
 function somaPor<T extends string>(lista: Lancamento[], chave: (l: Lancamento) => T) {
@@ -44,6 +47,8 @@ function Delta({ atual, anterior, menorMelhor = true }: { atual: number; anterio
 
 export default function PainelGastos(p: Props) {
   const router = useRouter();
+  const empresa = p.modo === "empresa";
+  const base = empresa ? "/suprimentos" : "/gastos";
   const [categoria, setCategoria] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
 
@@ -93,18 +98,20 @@ export default function PainelGastos(p: Props) {
     <>
       <div className="cabecalho">
         <div>
-          <h1>Gastos de {mesLongo(p.mes)}</h1>
-          <p className="muted">Compras parceladas entram uma parcela por mês.</p>
+          <h1>{empresa ? "Suprimentos" : "Gastos"} de {mesLongo(p.mes)}</h1>
+          <p className="muted">
+            {empresa ? "Despesas da empresa. Elas descontam do lucro dos serviços." : "Compras parceladas entram uma parcela por mês."}
+          </p>
         </div>
         <div className="nav-mes">
-          <Link className="btn pequeno" href={`/gastos?mes=${somaMes(p.mes, -1)}`} aria-label="Mês anterior">←</Link>
+          <Link className="btn pequeno" href={`${base}?mes=${somaMes(p.mes, -1)}`} aria-label="Mês anterior">←</Link>
           <input
             type="month"
             value={p.mes}
-            onChange={(e) => e.target.value && router.push(`/gastos?mes=${e.target.value}`)}
+            onChange={(e) => e.target.value && router.push(`${base}?mes=${e.target.value}`)}
             aria-label="Escolher mês"
           />
-          <Link className="btn pequeno" href={`/gastos?mes=${somaMes(p.mes, 1)}`} aria-label="Próximo mês">→</Link>
+          <Link className="btn pequeno" href={`${base}?mes=${somaMes(p.mes, 1)}`} aria-label="Próximo mês">→</Link>
         </div>
       </div>
 
@@ -117,7 +124,7 @@ export default function PainelGastos(p: Props) {
 
       <section className="cards">
         <div className="kpi destaque">
-          <span>{categoria ? `Gasto em ${categoria}` : "Total gasto no mês"}</span>
+          <span>{categoria ? `Gasto em ${categoria}` : empresa ? "Suprimentos no mês" : "Total gasto no mês"}</span>
           <strong>{brl.format(totalAtual)}</strong>
           <Delta atual={totalAtual} anterior={mesCorrente ? anteriorMesmoDia : totalAnterior} />
         </div>
@@ -133,14 +140,22 @@ export default function PainelGastos(p: Props) {
           <strong>{brl.format(totalAtual / Math.max(1, diasDecorridos))}</strong>
           <span className="var neutro">{atual.length} lançamento{atual.length === 1 ? "" : "s"}</span>
         </div>
-        <div className="kpi">
-          <span>Lucro do trampo − gastos</span>
-          <strong className={sobra < 0 ? "neg" : "pos"}>{brl.format(sobra)}</strong>
-          <span className="var neutro">lucro dos serviços: {brl.format(p.lucroServicos)}</span>
-        </div>
+        {empresa ? (
+          <div className="kpi">
+            <span>Lucro real da empresa</span>
+            <strong className={p.lucroServicos < 0 ? "neg" : "pos"}>{brl.format(p.lucroServicos)}</strong>
+            <span className="var neutro">serviços {brl.format(p.lucroBruto ?? 0)} − suprimentos {brl.format(totalGeral)}</span>
+          </div>
+        ) : (
+          <div className="kpi">
+            <span>Lucro real do trampo − gastos</span>
+            <strong className={sobra < 0 ? "neg" : "pos"}>{brl.format(sobra)}</strong>
+            <span className="var neutro">lucro real (já sem suprimentos): {brl.format(p.lucroServicos)}</span>
+          </div>
+        )}
       </section>
 
-      {p.cartoes.length > 0 && (
+      {!empresa && p.cartoes.length > 0 && (
         <section className="faturas-mini">
           {p.cartoes.map((c) => (
             <Link key={c.id} href={`/gastos/cartoes/${c.id}`} className="fatura-mini">
@@ -244,7 +259,7 @@ export default function PainelGastos(p: Props) {
           <h2 className="mt">Últimos 6 meses</h2>
           <div className="colunas">
             {p.historico.map((h) => (
-              <Link key={h.mes} href={`/gastos?mes=${h.mes}`} className={`coluna ${h.mes === p.mes ? "sel" : ""}`} title={`${mesCurto(h.mes)}: ${brl.format(h.total)}`}>
+              <Link key={h.mes} href={`${base}?mes=${h.mes}`} className={`coluna ${h.mes === p.mes ? "sel" : ""}`} title={`${mesCurto(h.mes)}: ${brl.format(h.total)}`}>
                 <span className="col-valor">{brl0.format(h.total)}</span>
                 <span className="col-trilha">
                   <span className="col-barra" style={{ height: `${(h.total / maxHist) * 100}%` }} />
@@ -259,7 +274,7 @@ export default function PainelGastos(p: Props) {
 
       <section className="card">
         <div className="card-topo">
-          <h2>Lançamentos {categoria ? `de ${categoria}` : "do mês"}</h2>
+          <h2>{empresa ? "Compras" : "Lançamentos"} {categoria ? `de ${categoria}` : "do mês"}</h2>
           <input className="busca" placeholder="Buscar" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
         <ListaGastos itens={lista} />
@@ -268,18 +283,19 @@ export default function PainelGastos(p: Props) {
   );
 }
 
-export function ListaGastos({ itens, dataCompra = false }: { itens: Lancamento[]; dataCompra?: boolean }) {
+export function ListaGastos({ itens, dataCompra = false, mostrarOrigem = false }: { itens: Lancamento[]; dataCompra?: boolean; mostrarOrigem?: boolean }) {
   if (!itens.length) return <p className="vazio">Nenhum lançamento.</p>;
   return (
     <ul className="lista-gastos">
       {itens.map((l) => (
         <li key={`${l.id}-${l.parcela}`}>
-          <Link href={`/gastos/${l.id}`}>
+          <Link href={l.origem === "empresa" ? `/suprimentos/${l.id}` : `/gastos/${l.id}`}>
             <span className="lg-data">{dataBR(dataCompra ? l.data_compra : l.data_ref)}</span>
             <span className="lg-desc">
               <span>
                 <b>{l.descricao}</b>
                 {l.parcelas > 1 && <span className="tag-parc">{l.parcela}/{l.parcelas}</span>}
+                {mostrarOrigem && l.origem === "empresa" && <span className="tag-empresa">Empresa</span>}
               </span>
               <small className="muted">
                 {l.categoria} · {l.forma_pagamento === "credito" && l.cartao ? `Crédito ${l.cartao}` : nomeForma(l.forma_pagamento)}
