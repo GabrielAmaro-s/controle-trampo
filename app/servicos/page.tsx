@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Shell from "@/components/Shell";
 import TabelaServicos from "@/components/TabelaServicos";
+import { exigirUsuario } from "@/lib/auth";
 import { sql, SELECT_SERVICO, type Servico } from "@/lib/db";
 import { moeda } from "@/lib/format";
 
@@ -9,9 +10,10 @@ export const dynamic = "force-dynamic";
 type SP = Promise<{ q?: string; status?: string; de?: string; ate?: string; ok?: string }>;
 
 export default async function Servicos({ searchParams }: { searchParams: SP }) {
+  const u = await exigirUsuario("profissional");
   const sp = await searchParams;
   const filtros: string[] = [];
-  const params: unknown[] = [];
+  const params: unknown[] = [u.id];
   if (sp.q?.trim()) {
     params.push(`%${sp.q.trim()}%`);
     filtros.push(`(cliente ILIKE $${params.length} OR descricao ILIKE $${params.length} OR peca ILIKE $${params.length})`);
@@ -22,7 +24,7 @@ export default async function Servicos({ searchParams }: { searchParams: SP }) {
   if (sp.de) { params.push(sp.de); filtros.push(`data >= $${params.length}`); }
   if (sp.ate) { params.push(sp.ate); filtros.push(`data <= $${params.length}`); }
 
-  const where = filtros.length ? `\nWHERE ${filtros.join("\n  AND ")}` : "";
+  const where = filtros.map((f) => `\n  AND ${f}`).join("");
   const servicos = await sql<Servico>(`${SELECT_SERVICO}${where}\nORDER BY data DESC, id DESC\nLIMIT 500`, params);
   const soma = servicos.reduce((a, s) => ({ total: a.total + s.total, lucro: a.lucro + s.lucro }), { total: 0, lucro: 0 });
   const qs = new URLSearchParams(Object.entries(sp).filter(([k, v]) => v && k !== "ok") as [string, string][]).toString();

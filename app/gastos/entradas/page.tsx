@@ -1,3 +1,4 @@
+import { exigirUsuario } from "@/lib/auth";
 import Link from "next/link";
 import Shell from "@/components/Shell";
 import SubNav from "@/components/gastos/SubNav";
@@ -12,15 +13,16 @@ import { moeda, dataBR, hoje } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function Entradas({ searchParams }: { searchParams: Promise<{ mes?: string; ok?: string; editar?: string }> }) {
+  const u = await exigirUsuario("pessoal");
   const sp = await searchParams;
   const mes = mesValido(sp.mes);
   const lm = limitesMes(mes);
   const la = limitesMes(somaMes(mes, -1));
   const [lista, anteriores, gastos, descricoes] = await Promise.all([
-    entradas(lm.de, lm.ate),
-    entradas(la.de, la.ate),
-    lancamentos({ de: lm.de, ate: lm.ate, origem: "pessoal" }),
-    sugestoesEntrada(),
+    entradas(u.id, lm.de, lm.ate),
+    entradas(u.id, la.de, la.ate),
+    lancamentos(u.id, { de: lm.de, ate: lm.ate, origem: "pessoal" }),
+    sugestoesEntrada(u.id),
   ]);
   const editando = sp.editar ? lista.find((e) => e.id === Number(sp.editar)) : undefined;
   const total = lista.reduce((a, e) => a + e.valor, 0);

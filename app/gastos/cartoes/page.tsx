@@ -1,3 +1,5 @@
+import { exigirUsuario } from "@/lib/auth";
+import { usaPessoal } from "@/lib/jwt";
 import Link from "next/link";
 import Shell from "@/components/Shell";
 import SubNav from "@/components/gastos/SubNav";
@@ -9,10 +11,11 @@ import { moeda, dataBR } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function Cartoes() {
-  const cartoes = await cartoesComFatura(false);
+  const u = await exigirUsuario();
+  const cartoes = await cartoesComFatura(u.id, false);
   return (
-    <Shell ativo="gastos">
-      <SubNav ativo="cartoes" />
+    <Shell ativo={usaPessoal(u.modulos) ? "gastos" : "suprimentos"}>
+      <SubNav ativo="cartoes" modo={usaPessoal(u.modulos) ? "pessoal" : "empresa"} />
       <div className="cabecalho">
         <div>
           <h1>Cartões e faturas</h1>

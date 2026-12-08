@@ -1,3 +1,4 @@
+import { exigirUsuario } from "@/lib/auth";
 import Link from "next/link";
 import Shell from "@/components/Shell";
 import SubNav from "@/components/gastos/SubNav";
@@ -25,6 +26,7 @@ type SP = Promise<{ mes?: string; categoria?: string; forma?: string; fornecedor
 
 /** Lista pela data da compra, com o valor cheio (mesmo se parcelado). */
 export default async function ComprasEmpresa({ searchParams }: { searchParams: SP }) {
+  const u = await exigirUsuario("profissional");
   const sp = await searchParams;
   const mes = mesValido(sp.mes);
   const { de, ate } = limitesMes(mes);
@@ -42,9 +44,10 @@ export default async function ComprasEmpresa({ searchParams }: { searchParams: S
 FROM suprimentos s
 LEFT JOIN cartoes c
        ON c.id = s.cartao_id
-WHERE s.data BETWEEN $1 AND $2
+WHERE s.usuario_id = $3
+  AND s.data BETWEEN $1 AND $2
 ORDER BY s.data DESC, s.id DESC`,
-    [de, ate],
+    [de, ate, u.id],
   );
   const categorias = [...new Set(todos.map((l) => l.categoria))].sort();
   const fornecedores = [...new Set(todos.map((l) => l.fornecedor).filter(Boolean) as string[])].sort();

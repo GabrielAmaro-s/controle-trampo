@@ -19,17 +19,20 @@ const ATALHOS = [
   ["tudo", "Tudo"],
 ] as const;
 
+import { exigirUsuario } from "@/lib/auth";
+
 export default async function Relatorios({ searchParams }: { searchParams: Promise<{ periodo?: string; de?: string; ate?: string }> }) {
+  const u = await exigirUsuario("profissional");
   const p = resolverPeriodo(await searchParams);
   const ant = periodoAnterior(p);
   const [desp, despAnt, t, ta, s, clientes, servicos] = await Promise.all([
-    despesasEmpresa(p.de, p.ate),
-    despesasEmpresa(ant.de, ant.ate),
-    totais(p.de, p.ate),
-    totais(ant.de, ant.ate),
-    serie(p.de, p.ate),
-    topClientes(p.de, p.ate),
-    topServicos(p.de, p.ate),
+    despesasEmpresa(u.id, p.de, p.ate),
+    despesasEmpresa(u.id, ant.de, ant.ate),
+    totais(u.id, p.de, p.ate),
+    totais(u.id, ant.de, ant.ate),
+    serie(u.id, p.de, p.ate),
+    topClientes(u.id, p.de, p.ate),
+    topServicos(u.id, p.de, p.ate),
   ]);
 
   const ganhoPecas = t.pecas_venda - t.pecas_custo;

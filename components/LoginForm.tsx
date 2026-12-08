@@ -1,0 +1,39 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import { entrar } from "@/app/actions";
+
+export default function LoginForm({ cadastroAberto }: { cadastroAberto: boolean }) {
+  const [estado, acao, enviando] = useActionState(entrar, {});
+  return (
+    <form action={acao} className="card">
+      <div className="logo grande">⚙</div>
+      <h1>Entrar</h1>
+      <label>
+        E-mail
+        <input
+          name="email"
+          key={estado?.email ?? ""}
+          defaultValue={estado?.email}
+          autoFocus={!estado?.email}
+          required
+          autoComplete="username"
+          inputMode="email"
+          autoCapitalize="none"
+        />
+      </label>
+      <label>
+        Senha
+        <input type="password" name="senha" required autoFocus={!!estado?.email} autoComplete="current-password" />
+      </label>
+      {estado?.erro && <p className="erro">{estado.erro}</p>}
+      <button className="btn primario" disabled={enviando}>{enviando ? "Entrando..." : "Entrar"}</button>
+      {cadastroAberto && (
+        <p className="rodape">
+          Não tem conta? <Link href="/cadastro">Criar conta</Link>
+        </p>
+      )}
+    </form>
+  );
+}

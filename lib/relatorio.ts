@@ -14,7 +14,7 @@ export type Totais = {
   prejuizos: number;
 };
 
-export async function totais(de: string, ate: string): Promise<Totais> {
+export async function totais(uid: number, de: string, ate: string): Promise<Totais> {
   const [r] = await sql<Totais>(
     `SELECT COUNT(*)::int                                                                   AS qtd,
        COALESCE(SUM(valor_peca + valor_servico), 0)::float8                                 AS faturamento,
@@ -27,8 +27,9 @@ export async function totais(de: string, ate: string): Promise<Totais> {
        COUNT(*) FILTER (WHERE NOT pago)::int                                                AS qtd_a_receber,
        COUNT(*) FILTER (WHERE valor_peca + valor_servico - custo_peca - outros_custos < 0)::int AS prejuizos
 FROM servicos
-WHERE data BETWEEN $1 AND $2`,
-    [de, ate],
+WHERE usuario_id = $3
+  AND data BETWEEN $1 AND $2`,
+    [de, ate, uid],
   );
   return r;
 }
@@ -36,7 +37,7 @@ WHERE data BETWEEN $1 AND $2`,
 export type Ponto = { chave: string; rotulo: string; faturamento: number; lucro: number; custo: number; qtd: number };
 
 /** Série temporal: por dia até 45 dias, por semana até ~6 meses, depois por mês. */
-export async function serie(de: string, ateInformado: string): Promise<{ pontos: Ponto[]; unidade: "dia" | "semana" | "mês" }> {
+export async function serie(uid: number, de: string, ateInformado: string): Promise<{ pontos: Ponto[]; unidade: "dia" | "semana" | "mês" }> {
   const h = hoje();
   const ate = ateInformado > h && de <= h ? h : ateInformado;
   const dias = diffDias(de, ate) + 1;
@@ -57,9 +58,10 @@ FROM periodos p
 LEFT JOIN servicos s
        ON DATE_TRUNC('${trunc}', s.data)::date = p.inicio
       AND s.data BETWEEN $1 AND $2
+      AND s.usuario_id = $3
 GROUP BY p.inicio
 ORDER BY p.inicio`,
-    [de, ate],
+    [de, ate, uid],
   );
 
   const pontos = linhas.map((l) => {
@@ -71,22 +73,23 @@ ORDER BY p.inicio`,
   return { pontos, unidade };
 }
 
-export async function topClientes(de: string, ate: string, limite = 8) {
+export async function topClientes(uid: number, de: string, ate: string, limite = 8) {
   return sql<{ cliente: string; qtd: number; faturamento: number; lucro: number }>(
     `SELECT cliente,
        COUNT(*)::int                                                         AS qtd,
        SUM(valor_peca + valor_servico)::float8                               AS faturamento,
        SUM(valor_peca + valor_servico - custo_peca - outros_custos)::float8  AS lucro
 FROM servicos
-WHERE data BETWEEN $1 AND $2
+WHERE usuario_id = $4
+  AND data BETWEEN $1 AND $2
 GROUP BY cliente
 ORDER BY faturamento DESC
 LIMIT $3`,
-    [de, ate, limite],
+    [de, ate, limite, uid],
   );
 }
 
-export async function topServicos(de: string, ate: string, limite = 8) {
+export async function topServicos(uid: number, de: string, ate: string, limite = 8) {
   return sql<{ descricao: string; qtd: number; faturamento: number; lucro: number; ticket: number }>(
     `SELECT MIN(descricao)                                                       AS descricao,
        COUNT(*)::int                                                         AS qtd,
@@ -94,11 +97,12 @@ export async function topServicos(de: string, ate: string, limite = 8) {
        SUM(valor_peca + valor_servico - custo_peca - outros_custos)::float8  AS lucro,
        AVG(valor_peca + valor_servico)::float8                               AS ticket
 FROM servicos
-WHERE data BETWEEN $1 AND $2
+WHERE usuario_id = $4
+  AND data BETWEEN $1 AND $2
 GROUP BY LOWER(TRIM(descricao))
 ORDER BY lucro DESC
 LIMIT $3`,
-    [de, ate, limite],
+    [de, ate, limite, uid],
   );
 }
 

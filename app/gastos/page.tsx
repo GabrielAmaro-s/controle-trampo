@@ -1,3 +1,4 @@
+import { exigirUsuario } from "@/lib/auth";
 import Shell from "@/components/Shell";
 import SubNav from "@/components/gastos/SubNav";
 import PainelGastos from "@/components/gastos/PainelGastos";
@@ -10,18 +11,19 @@ import { calcular } from "@/lib/reserva";
 export const dynamic = "force-dynamic";
 
 export default async function Gastos({ searchParams }: { searchParams: Promise<{ mes?: string; ok?: string }> }) {
+  const u = await exigirUsuario("pessoal");
   const sp = await searchParams;
   const mes = mesValido(sp.mes);
   const lm = limitesMes(mes);
   const la = limitesMes(somaMes(mes, -1));
   const [atual, anterior, hist, cartoes, entA, entB, res] = await Promise.all([
-    lancamentos({ de: lm.de, ate: lm.ate, origem: "pessoal" }),
-    lancamentos({ de: la.de, ate: la.ate, origem: "pessoal" }),
-    historico(mes, 6),
-    cartoesComFatura(),
-    entradas(lm.de, lm.ate),
-    entradas(la.de, la.ate),
-    dadosReserva(),
+    lancamentos(u.id, { de: lm.de, ate: lm.ate, origem: "pessoal" }),
+    lancamentos(u.id, { de: la.de, ate: la.ate, origem: "pessoal" }),
+    historico(u.id, mes, 6),
+    cartoesComFatura(u.id),
+    entradas(u.id, lm.de, lm.ate),
+    entradas(u.id, la.de, la.ate),
+    dadosReserva(u.id),
   ]);
   const h = hoje();
   const calc = calcular(res.movimentos, res.taxas, res.pct, h, res.isento);

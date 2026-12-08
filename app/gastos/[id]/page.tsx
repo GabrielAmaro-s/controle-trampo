@@ -1,3 +1,4 @@
+import { exigirUsuario } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import Shell from "@/components/Shell";
 import SubNav from "@/components/gastos/SubNav";
@@ -11,6 +12,7 @@ import { hoje } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function EditarGasto({ params }: { params: Promise<{ id: string }> }) {
+  const u = await exigirUsuario("pessoal");
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
   const [[gasto], cartoes, s] = await Promise.all([
@@ -25,11 +27,12 @@ export default async function EditarGasto({ params }: { params: Promise<{ id: st
        parcelas,
        observacao
 FROM gastos
-WHERE id = $1`,
-      [id],
+WHERE id = $1
+  AND usuario_id = $2`,
+      [id, u.id],
     ),
-    cartoesComFatura(false),
-    sugestoesGasto(),
+    cartoesComFatura(u.id, false),
+    sugestoesGasto(u.id),
   ]);
   if (!gasto) notFound();
   return (

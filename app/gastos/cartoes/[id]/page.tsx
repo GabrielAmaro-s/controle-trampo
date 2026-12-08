@@ -1,3 +1,5 @@
+import { exigirUsuario } from "@/lib/auth";
+import { usaPessoal } from "@/lib/jwt";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Shell from "@/components/Shell";
@@ -15,17 +17,18 @@ export const dynamic = "force-dynamic";
 const STATUS: Record<string, string> = { aberta: "Aberta", fechada: "Fechada", vencida: "Vencida", paga: "Paga", futura: "Futura" };
 
 export default async function CartaoDetalhe({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ fatura?: string; editar?: string }> }) {
+  const u = await exigirUsuario();
   const id = Number((await params).id);
   const sp = await searchParams;
-  const cartao = (await listarCartoes()).find((c) => c.id === id);
+  const cartao = (await listarCartoes(u.id)).find((c) => c.id === id);
   if (!cartao) notFound();
-  const faturas = await faturasDoCartao(cartao);
+  const faturas = await faturasDoCartao(u.id, cartao);
   const sel = faturas.find((f) => f.competencia === sp.fatura) ?? faturas.find((f) => f.status === "aberta") ?? faturas[0];
-  const itens = sel ? await lancamentos({ competencia: sel.competencia, cartaoId: id }) : [];
+  const itens = sel ? await lancamentos(u.id, { competencia: sel.competencia, cartaoId: id }) : [];
 
   return (
-    <Shell ativo="gastos">
-      <SubNav ativo="cartoes" />
+    <Shell ativo={usaPessoal(u.modulos) ? "gastos" : "suprimentos"}>
+      <SubNav ativo="cartoes" modo={usaPessoal(u.modulos) ? "pessoal" : "empresa"} />
       <div className="cabecalho">
         <div>
           <h1>{cartao.nome}</h1>

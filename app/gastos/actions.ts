@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { numero, hoje } from "@/lib/format";
 import { FORMAS } from "@/lib/fatura";
+import { exigirUsuario } from "@/lib/auth";
 
 const texto = (v: FormDataEntryValue | null) => String(v ?? "").trim();
 const dia = (v: FormDataEntryValue | null) => {
@@ -16,6 +17,7 @@ type Destino = "pessoal" | "empresa";
 
 async function salvarLancamento(destino: Destino, form: FormData): Promise<{ erro?: string }> {
   const empresa = destino === "empresa";
+  const u = await exigirUsuario(empresa ? "profissional" : "pessoal");
   const id = Number(form.get("id")) || null;
   const descricao = texto(form.get("descricao"));
   const valor = numero(form.get("valor"));
@@ -30,6 +32,8 @@ async function salvarLancamento(destino: Destino, form: FormData): Promise<{ err
   let parcelas = Math.round(Number(form.get("parcelas")) || 1);
   if (forma === "credito") {
     if (!cartaoId) return { erro: "Escolha o cartão de crédito." };
+    const [dono] = await sql(`SELECT 1\nFROM cartoes\nWHERE id = $1\n  AND usuario_id = $2`, [cartaoId, u.id]);
+    if (!dono) return { erro: "Cartão não encontrado." };
     parcelas = Math.min(48, Math.max(1, parcelas));
   } else {
     parcelas = 1;
@@ -54,14 +58,15 @@ SET data            = $1,
     observacao      = $8,
     fornecedor      = $9,
     quantidade      = $10
-WHERE id = $11`,
-        [...valores, id],
+WHERE id = $11
+  AND usuario_id = $12`,
+        [...valores, id, u.id],
       );
     } else {
       await sql(
-        `INSERT INTO suprimentos (data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas, observacao, fornecedor, quantidade)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-        valores,
+        `INSERT INTO suprimentos (data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas, observacao, fornecedor, quantidade, usuario_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+        [...valores, u.id],
       );
     }
   } else {
@@ -77,14 +82,15 @@ SET data            = $1,
     cartao_id       = $6,
     parcelas        = $7,
     observacao      = $8
-WHERE id = $9`,
-        [...valores, id],
+WHERE id = $9
+  AND usuario_id = $10`,
+        [...valores, id, u.id],
       );
     } else {
       await sql(
-        `INSERT INTO gastos (data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas, observacao)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-        valores,
+        `INSERT INTO gastos (data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas, observacao, usuario_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [...valores, u.id],
       );
     }
   }
@@ -102,20 +108,23 @@ export async function salvarSuprimento(_: unknown, form: FormData) {
 }
 
 export async function excluirSuprimento(form: FormData) {
+  const u = await exigirUsuario("profissional");
   const id = Number(form.get("id"));
-  if (id) await sql(`DELETE FROM suprimentos WHERE id = $1`, [id]);
+  if (id) await sql(`DELETE FROM suprimentos\nWHERE id = $1\n  AND usuario_id = $2`, [id, u.id]);
   revalidatePath("/", "layout");
   redirect("/suprimentos/lancamentos");
 }
 
 export async function excluirGasto(form: FormData) {
+  const u = await exigirUsuario("pessoal");
   const id = Number(form.get("id"));
-  if (id) await sql(`DELETE FROM gastos WHERE id = $1`, [id]);
+  if (id) await sql(`DELETE FROM gastos\nWHERE id = $1\n  AND usuario_id = $2`, [id, u.id]);
   revalidatePath("/gastos", "layout");
   redirect("/gastos/lancamentos");
 }
 
 export async function salvarCartao(_: unknown, form: FormData): Promise<{ erro?: string }> {
+  const u = await exigirUsuario();
   const id = Number(form.get("id")) || null;
   const nome = texto(form.get("nome"));
   const fech = dia(form.get("dia_fechamento"));
@@ -133,27 +142,32 @@ SET nome           = $1,
     dia_vencimento = $3,
     limite         = $4,
     ativo          = $5
-WHERE id = $6`,
-      [nome, fech, venc, limite, ativo, id],
+WHERE id = $6
+  AND usuario_id = $7`,
+      [nome, fech, venc, limite, ativo, id, u.id],
     );
   } else {
-    await sql(`INSERT INTO cartoes (nome, dia_fechamento, dia_vencimento, limite)\nVALUES ($1, $2, $3, $4)`, [nome, fech, venc, limite]);
+    await sql(`INSERT INTO cartoes (nome, dia_fechamento, dia_vencimento, limite, usuario_id)\nVALUES ($1, $2, $3, $4, $5)`, [nome, fech, venc, limite, u.id]);
   }
   revalidatePath("/gastos", "layout");
   redirect("/gastos/cartoes");
 }
 
 export async function excluirCartao(form: FormData) {
+  const u = await exigirUsuario();
   const id = Number(form.get("id"));
-  if (id) await sql(`DELETE FROM cartoes WHERE id = $1`, [id]);
+  if (id) await sql(`DELETE FROM cartoes\nWHERE id = $1\n  AND usuario_id = $2`, [id, u.id]);
   revalidatePath("/gastos", "layout");
   redirect("/gastos/cartoes");
 }
 
 export async function alternarFaturaPaga(form: FormData) {
+  const u = await exigirUsuario();
   const id = Number(form.get("cartao_id"));
   const comp = texto(form.get("competencia"));
   if (!id || !/^\d{4}-\d{2}$/.test(comp)) return;
+  const [dono] = await sql(`SELECT 1\nFROM cartoes\nWHERE id = $1\n  AND usuario_id = $2`, [id, u.id]);
+  if (!dono) return;
   const apagou = await sql(`DELETE FROM faturas_pagas\nWHERE cartao_id = $1\n  AND competencia = $2\nRETURNING cartao_id`, [id, `${comp}-01`]);
   if (!apagou.length) await sql(`INSERT INTO faturas_pagas (cartao_id, competencia)\nVALUES ($1, $2)`, [id, `${comp}-01`]);
   revalidatePath("/gastos", "layout");

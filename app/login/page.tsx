@@ -1,26 +1,17 @@
-"use client";
+import { redirect } from "next/navigation";
+import LoginForm from "@/components/LoginForm";
+import { cadastroAberto } from "@/app/actions";
+import { usuarioAtual } from "@/lib/auth";
+import { inicioDe } from "@/lib/jwt";
 
-import { useActionState } from "react";
-import { entrar } from "@/app/actions";
+export const dynamic = "force-dynamic";
 
-export default function Login() {
-  const [estado, acao, enviando] = useActionState(entrar, {});
+export default async function Login() {
+  const u = await usuarioAtual();
+  if (u) redirect(inicioDe(u.modulos));
   return (
-    <main className="login">
-      <form action={acao} className="card">
-        <div className="logo grande">⚙</div>
-        <h1>Controle de Serviços</h1>
-        <label>
-          Usuário
-          <input name="usuario" key={estado?.usuario ?? ""} defaultValue={estado?.usuario} autoFocus={!estado?.usuario} required autoComplete="username" autoCapitalize="none" />
-        </label>
-        <label>
-          Senha
-          <input type="password" name="senha" required autoFocus={!!estado?.usuario} autoComplete="current-password" />
-        </label>
-        {estado?.erro && <p className="erro">{estado.erro}</p>}
-        <button className="btn primario" disabled={enviando}>{enviando ? "Entrando..." : "Entrar"}</button>
-      </form>
+    <main className="auth">
+      <LoginForm cadastroAberto={await cadastroAberto()} />
     </main>
   );
 }

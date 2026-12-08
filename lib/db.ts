@@ -22,6 +22,23 @@ function getPool(): Pool {
 }
 
 const SCHEMA = `
+CREATE TABLE IF NOT EXISTS usuarios (
+  id            SERIAL PRIMARY KEY,
+  email         TEXT NOT NULL,
+  nome          TEXT,
+  senha_hash    TEXT NOT NULL,
+  modulos       TEXT NOT NULL DEFAULT 'ambos' CHECK (modulos IN ('pessoal', 'profissional', 'ambos')),
+  admin         BOOLEAN NOT NULL DEFAULT FALSE,
+  versao_token  INT NOT NULL DEFAULT 1,
+  criado_em     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS usuarios_email_idx ON usuarios (LOWER(email));
+
+CREATE TABLE IF NOT EXISTS app_config (
+  chave         TEXT PRIMARY KEY,
+  valor         TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS servicos (
   id            SERIAL PRIMARY KEY,
   data          DATE NOT NULL DEFAULT CURRENT_DATE,
@@ -103,17 +120,11 @@ CREATE TABLE IF NOT EXISTS taxas_cdi (
   desde       DATE PRIMARY KEY,
   taxa_aa     NUMERIC(6,3) NOT NULL CHECK (taxa_aa >= 0)
 );
-INSERT INTO taxas_cdi (desde, taxa_aa)
-SELECT '2000-01-01', 13.65
-WHERE NOT EXISTS (SELECT 1 FROM taxas_cdi);
 
 CREATE TABLE IF NOT EXISTS config (
   chave       TEXT PRIMARY KEY,
   valor       TEXT NOT NULL
 );
-INSERT INTO config (chave, valor)
-VALUES ('reserva_pct_cdi', '120')
-ON CONFLICT (chave) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS faturas_pagas (
   cartao_id   INT NOT NULL REFERENCES cartoes(id) ON DELETE CASCADE,
@@ -123,10 +134,58 @@ CREATE TABLE IF NOT EXISTS faturas_pagas (
 );
 `;
 
+const TABELAS_DO_USUARIO = ["servicos", "cartoes", "gastos", "suprimentos", "entradas", "reserva_movimentos", "taxas_cdi", "config"];
+
+const MIGRACAO_USUARIOS = `
+${TABELAS_DO_USUARIO.map(
+  (t) => `ALTER TABLE ${t} ADD COLUMN IF NOT EXISTS usuario_id INT REFERENCES usuarios(id) ON DELETE CASCADE;
+CREATE INDEX IF NOT EXISTS ${t}_usuario_idx ON ${t} (usuario_id);`,
+).join("\n")}
+ALTER TABLE taxas_cdi DROP CONSTRAINT IF EXISTS taxas_cdi_pkey;
+CREATE UNIQUE INDEX IF NOT EXISTS taxas_cdi_usuario_desde_idx ON taxas_cdi (usuario_id, desde);
+ALTER TABLE config DROP CONSTRAINT IF EXISTS config_pkey;
+CREATE UNIQUE INDEX IF NOT EXISTS config_usuario_chave_idx ON config (usuario_id, chave);
+`;
+
+/**
+ * Cria as tabelas e migra a versão de um usuário só para contas.
+ * Os dados que existiam antes das contas vão para o dono (APP_USER / APP_PASSWORD).
+ */
+async function migrar() {
+  const cli = await getPool().connect();
+  try {
+    await cli.query("BEGIN");
+    await cli.query("SELECT pg_advisory_xact_lock(727274)");
+    await cli.query(SCHEMA);
+    await cli.query(MIGRACAO_USUARIOS);
+    const { rows } = await cli.query<{ n: number }>("SELECT COUNT(*)::int AS n FROM usuarios");
+    if (rows[0].n === 0 && process.env.APP_PASSWORD) {
+      const { hashSenha } = await import("@/lib/senha");
+      const login = process.env.APP_OWNER_EMAIL || process.env.APP_USER || "admin";
+      await cli.query(
+        `INSERT INTO usuarios (email, nome, senha_hash, modulos, admin)
+VALUES ($1, $2, $3, 'ambos', TRUE)`,
+        [login, process.env.APP_USER ?? null, await hashSenha(process.env.APP_PASSWORD)],
+      );
+    }
+    const dono = await cli.query<{ id: number }>("SELECT id FROM usuarios WHERE admin ORDER BY id LIMIT 1");
+    if (dono.rows[0]) {
+      for (const t of TABELAS_DO_USUARIO) {
+        await cli.query(`UPDATE ${t} SET usuario_id = $1 WHERE usuario_id IS NULL`, [dono.rows[0].id]);
+      }
+    }
+    await cli.query("COMMIT");
+  } catch (e) {
+    await cli.query("ROLLBACK").catch(() => {});
+    throw e;
+  } finally {
+    cli.release();
+  }
+}
+
 function ensureSchema(): Promise<void> {
   if (!global.__schema) {
-    global.__schema = getPool()
-      .query(SCHEMA)
+    global.__schema = migrar()
       .then(() => undefined)
       .catch((e) => {
         global.__schema = undefined;
@@ -176,4 +235,5 @@ SELECT id,
        (valor_peca + valor_servico)::float8           AS total,
        (custo_peca + outros_custos)::float8           AS custo_total,
        (valor_peca + valor_servico - custo_peca - outros_custos)::float8 AS lucro
-FROM servicos`;
+FROM servicos
+WHERE usuario_id = $1`;

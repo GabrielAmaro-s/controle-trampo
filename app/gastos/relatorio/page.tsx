@@ -1,3 +1,4 @@
+import { exigirUsuario } from "@/lib/auth";
 import Link from "next/link";
 import Shell from "@/components/Shell";
 import SubNav from "@/components/gastos/SubNav";
@@ -28,18 +29,19 @@ function Dif({ atual, anterior }: { atual: number; anterior: number }) {
 }
 
 export default async function RelatorioGastos({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
+  const u = await exigirUsuario("pessoal");
   const mes = mesValido((await searchParams).mes);
   const ant = somaMes(mes, -1);
   const lm = limitesMes(mes);
   const la = limitesMes(ant);
   const [atual, anterior, cartoes, hist, entA, entB, res] = await Promise.all([
-    lancamentos({ de: lm.de, ate: lm.ate, origem: "pessoal" }),
-    lancamentos({ de: la.de, ate: la.ate, origem: "pessoal" }),
-    listarCartoes(),
-    historico(mes, 6),
-    entradas(lm.de, lm.ate),
-    entradas(la.de, la.ate),
-    dadosReserva(),
+    lancamentos(u.id, { de: lm.de, ate: lm.ate, origem: "pessoal" }),
+    lancamentos(u.id, { de: la.de, ate: la.ate, origem: "pessoal" }),
+    listarCartoes(u.id),
+    historico(u.id, mes, 6),
+    entradas(u.id, lm.de, lm.ate),
+    entradas(u.id, la.de, la.ate),
+    dadosReserva(u.id),
   ]);
   const totEA = entA.reduce((a, e) => a + e.valor, 0);
   const totEB = entB.reduce((a, e) => a + e.valor, 0);
@@ -51,7 +53,7 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
   for (const e of entA) tipoA.set(e.categoria, (tipoA.get(e.categoria) ?? 0) + e.valor);
   for (const e of entB) tipoB.set(e.categoria, (tipoB.get(e.categoria) ?? 0) + e.valor);
   const tipos = [...new Set([...tipoA.keys(), ...tipoB.keys()])].sort((x, y) => (tipoA.get(y) ?? 0) - (tipoA.get(x) ?? 0));
-  const faturasMes = await Promise.all(cartoes.map(async (c) => ({ c, itens: await lancamentos({ competencia: mes, cartaoId: c.id }) })));
+  const faturasMes = await Promise.all(cartoes.map(async (c) => ({ c, itens: await lancamentos(u.id, { competencia: mes, cartaoId: c.id }) })));
 
   const emAndamento = hoje().slice(0, 7) === mes;
   const tA = atual.reduce((a, l) => a + l.valor, 0);

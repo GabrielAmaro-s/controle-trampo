@@ -5,8 +5,11 @@ import { hoje } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
+import { exigirUsuario } from "@/lib/auth";
+
 export default async function Novo({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {
-  const [{ ok }, s] = await Promise.all([searchParams, sugestoes()]);
+  const u = await exigirUsuario("profissional");
+  const [{ ok }, s] = await Promise.all([searchParams, sugestoes(u.id)]);
   return (
     <Shell ativo="novo">
       {ok && <p className="sucesso">Serviço salvo. Pode cadastrar o próximo.</p>}

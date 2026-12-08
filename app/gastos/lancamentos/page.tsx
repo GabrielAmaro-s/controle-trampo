@@ -1,3 +1,4 @@
+import { exigirUsuario } from "@/lib/auth";
 import Link from "next/link";
 import Shell from "@/components/Shell";
 import SubNav from "@/components/gastos/SubNav";
@@ -11,10 +12,11 @@ export const dynamic = "force-dynamic";
 type SP = Promise<{ mes?: string; categoria?: string; forma?: string; cartao?: string; q?: string }>;
 
 export default async function Lancamentos({ searchParams }: { searchParams: SP }) {
+  const u = await exigirUsuario("pessoal");
   const sp = await searchParams;
   const mes = mesValido(sp.mes);
   const { de, ate } = limitesMes(mes);
-  const [todos, cartoes] = await Promise.all([lancamentos({ de, ate, origem: "pessoal" }), listarCartoes()]);
+  const [todos, cartoes] = await Promise.all([lancamentos(u.id, { de, ate, origem: "pessoal" }), listarCartoes(u.id)]);
   const categorias = [...new Set(todos.map((l) => l.categoria))].sort();
   const q = sp.q?.trim().toLowerCase();
   const itens = todos.filter(

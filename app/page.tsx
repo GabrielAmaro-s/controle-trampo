@@ -3,6 +3,7 @@ import Shell from "@/components/Shell";
 import TabelaServicos from "@/components/TabelaServicos";
 import Grafico from "@/components/Grafico";
 import Variacao from "@/components/Variacao";
+import { exigirUsuario } from "@/lib/auth";
 import { sql, SELECT_SERVICO, type Servico } from "@/lib/db";
 import { totais, serie, resolverPeriodo, periodoAnterior } from "@/lib/relatorio";
 import { moeda, porcento } from "@/lib/format";
@@ -11,19 +12,20 @@ import { despesasEmpresa } from "@/lib/gastos";
 export const dynamic = "force-dynamic";
 
 export default async function Inicio() {
+  const u = await exigirUsuario("profissional");
   const mes = resolverPeriodo({ periodo: "mes" });
   const semana = resolverPeriodo({ periodo: "semana" });
   const ant = periodoAnterior(mes);
 
   const [dm, da, tm, ta, ts, s, ultimos, pendentes] = await Promise.all([
-    despesasEmpresa(mes.de, mes.ate),
-    despesasEmpresa(ant.de, ant.ate),
-    totais(mes.de, mes.ate),
-    totais(ant.de, ant.ate),
-    totais(semana.de, semana.ate),
-    serie(mes.de, mes.ate),
-    sql<Servico>(`${SELECT_SERVICO}\nORDER BY data DESC, id DESC\nLIMIT 8`),
-    sql<Servico>(`${SELECT_SERVICO}\nWHERE NOT pago\nORDER BY data`),
+    despesasEmpresa(u.id, mes.de, mes.ate),
+    despesasEmpresa(u.id, ant.de, ant.ate),
+    totais(u.id, mes.de, mes.ate),
+    totais(u.id, ant.de, ant.ate),
+    totais(u.id, semana.de, semana.ate),
+    serie(u.id, mes.de, mes.ate),
+    sql<Servico>(`${SELECT_SERVICO}\nORDER BY data DESC, id DESC\nLIMIT 8`, [u.id]),
+    sql<Servico>(`${SELECT_SERVICO}\n  AND NOT pago\nORDER BY data`, [u.id]),
   ]);
   const real = tm.lucro - dm;
   const realAnt = ta.lucro - da;

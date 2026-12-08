@@ -390,3 +390,27 @@ input[type="range"] { padding: 0; accent-color: var(--pri); height: 38px; }
 .taxa-form input { width: auto; flex: 1; min-width: 0; }
 .fatura-mini.reserva-mini { background: linear-gradient(135deg, #ecfdf5, #fff); border-color: #a7f3d0; }
 @media (max-width: 860px) { .cards.cards3 { grid-template-columns: 1fr 1fr; } }
+
+/* ===== Contas ===== */
+.link-conta { color: #cbd5e1; font-size: 14px; }
+.link-conta:hover, .link-conta.ativo { color: #fff; }
+.conta-mobile { display: none; }
+.auth { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--escuro); }
+.auth .card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; padding: 28px; }
+.auth .card.largo { max-width: 560px; }
+.auth h1 { font-size: 1.3rem; text-align: center; }
+.auth .sub { text-align: center; margin: -6px 0 4px; color: var(--muted); }
+.auth .rodape { text-align: center; font-size: 14px; color: var(--muted); }
+.auth .rodape a { color: var(--pri); text-decoration: underline; }
+.modulos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.modulo { border: 1px solid var(--borda); border-radius: 12px; padding: 14px 12px; background: #fff; text-align: left; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 4px; }
+.modulo b { font-size: 15px; }
+.modulo span { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.modulo.ativo { border-color: var(--pri); box-shadow: 0 0 0 2px var(--pri-claro); background: #f0fdfa; }
+.modulo .ic { font-size: 20px; }
+.aviso { background: var(--amar-bg); border: 1px solid #fde68a; color: var(--amar); padding: 10px 14px; border-radius: 10px; margin: 0; }
+@media (max-width: 640px) {
+  .conta-mobile { display: block; position: absolute; right: 12px; color: #cbd5e1; font-size: 14px; }
+  .sair-mobile { display: none !important; }
+  .modulos { grid-template-columns: 1fr; }
+}

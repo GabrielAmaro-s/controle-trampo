@@ -1,11 +1,15 @@
 import { sql, SELECT_SERVICO, type Servico } from "@/lib/db";
+import { usuarioAtual } from "@/lib/auth";
+import { usaProfissional } from "@/lib/jwt";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
+  const u = await usuarioAtual();
+  if (!u || !usaProfissional(u.modulos)) return new Response("Não autorizado", { status: 401 });
   const sp = new URL(req.url).searchParams;
   const filtros: string[] = [];
-  const params: unknown[] = [];
+  const params: unknown[] = [u.id];
   const q = sp.get("q")?.trim();
   if (q) {
     params.push(`%${q}%`);
@@ -18,7 +22,7 @@ export async function GET(req: Request) {
     const v = sp.get(k);
     if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) { params.push(v); filtros.push(`data ${op} $${params.length}`); }
   }
-  const where = filtros.length ? `\nWHERE ${filtros.join("\n  AND ")}` : "";
+  const where = filtros.map((f) => `\n  AND ${f}`).join("");
   const linhas = await sql<Servico>(`${SELECT_SERVICO}${where}\nORDER BY data, id`, params);
 
   const n = (v: number) => v.toFixed(2).replace(".", ",");

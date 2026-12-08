@@ -30,15 +30,22 @@ Tudo aqui é pessoal: o lucro da empresa não entra nas contas desta aba.
 - Faturas por cartão com status (aberta, fechada, vencida, paga, futura) e botão para marcar como paga.
 - Relatório mensal imprimível com comparação contra o mês anterior.
 
+## Contas
+
+- Cada pessoa cria conta com e-mail e senha e escolhe o que usa: **Pessoal**, **Profissional** ou **os dois** (dá para trocar em Minha conta).
+- Senhas guardadas com scrypt. A sessão é um **JWT HS256** (biblioteca `jose`) em cookie httpOnly, válido por 30 dias, conferido no middleware e de novo no servidor (a conta precisa existir e a versão do token precisa bater; trocar a senha ou "sair de todos os aparelhos" invalida tokens antigos).
+- Todos os dados têm `usuario_id` e toda consulta filtra por ele: uma conta nunca enxerga a outra.
+- O cadastro começa **fechado**. O administrador abre e fecha em Minha conta. Se o banco não tiver nenhuma conta, o primeiro cadastro vira administrador.
+
 ## Variáveis de ambiente
 
 | Nome | Para que serve |
 | --- | --- |
 | `DATABASE_URL` | Connection string do Postgres (Neon) |
-| `APP_USER` | Usuário do login |
-| `APP_PASSWORD` | Senha do login. Trocar derruba todas as sessões abertas |
+| `JWT_SECRET` | Segredo para assinar os tokens (mínimo 32 caracteres: `openssl rand -base64 48`). Trocar desconecta todo mundo |
+| `APP_USER` / `APP_PASSWORD` / `APP_OWNER_EMAIL` | Só na primeira execução: criam a conta do dono e passam para ela os dados de antes das contas |
 
-As tabelas são criadas automaticamente no primeiro acesso.
+As tabelas são criadas e migradas automaticamente no primeiro acesso.
 
 ## Rodar localmente
 
