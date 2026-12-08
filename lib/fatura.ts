@@ -46,6 +46,8 @@ export const CATEGORIAS_EMPRESA = [
   "Outros",
 ];
 
+export const CATEGORIAS_ENTRADA = ["Salário", "Extra", "Freela", "Retirada do trampo", "13º e férias", "Reembolso", "Presente", "Outros"];
+
 const ultimoDia = (ano: number, mes1: number) => new Date(Date.UTC(ano, mes1, 0)).getUTCDate();
 const pad = (n: number) => String(n).padStart(2, "0");
 

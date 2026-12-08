@@ -366,3 +366,27 @@ label.check input { width: 18px; height: 18px; accent-color: var(--pri); }
   .tabela-sup td[data-l="Fornecedor"]:empty { display: none; }
   .tabela-sup td[data-l="Qtd"] { display: none; }
 }
+
+/* ===== Entradas e reserva ===== */
+.cards.cards3 { grid-template-columns: repeat(3, 1fr); }
+.mt-p { margin-top: 10px; }
+.kpi strong small { font-size: 0.85rem; font-weight: 500; }
+.segmentado.duas { grid-template-columns: 1fr 1fr; }
+.lista-mov { list-style: none; margin: 0; padding: 0; }
+.lista-mov li { display: grid; grid-template-columns: 82px 1fr auto 28px; gap: 10px; align-items: center; padding: 9px 2px; border-bottom: 1px solid #f1f2f4; }
+.x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 13px; padding: 4px 6px; border-radius: 6px; }
+.x:hover { background: #fee2e2; color: var(--neg); }
+.simulador .sim-res { margin: 12px 0 8px; line-height: 1.5; }
+.sim-barras { display: flex; align-items: flex-end; gap: 2px; height: 80px; }
+.sim-barras span { flex: 1; background: #99f6e4; border-radius: 3px 3px 0 0; min-height: 2px; }
+.sim-barras span:last-child { background: var(--pri); }
+input[type="range"] { padding: 0; accent-color: var(--pri); height: 38px; }
+.config-res { gap: 28px; }
+.lista-taxas { list-style: none; margin: 8px 0; padding: 0; }
+.lista-taxas li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f1f2f4; font-size: 14px; }
+.lista-taxas li span { flex: 1; color: var(--muted); }
+.lista-taxas form { margin: 0; }
+.taxa-form { display: flex; gap: 8px; margin-top: 10px; }
+.taxa-form input { width: auto; flex: 1; min-width: 0; }
+.fatura-mini.reserva-mini { background: linear-gradient(135deg, #ecfdf5, #fff); border-color: #a7f3d0; }
+@media (max-width: 860px) { .cards.cards3 { grid-template-columns: 1fr 1fr; } }

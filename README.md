@@ -19,6 +19,11 @@ Controle simples de serviços de informática: cadastro de serviços, cálculo a
 
 ### Gastos pessoais
 
+Tudo aqui é pessoal: o lucro da empresa não entra nas contas desta aba.
+
+- **Entradas**: salário, extras, freelas, retiradas do trampo. O painel mostra o saldo do mês (entradas − gastos).
+- **Reserva de emergência**: aportes e resgates com estimativa do rendimento a X% do CDI (padrão 120%), capitalizado por dia útil (base 252, feriados nacionais descontados), IR regressivo e IOF por aporte, resgates saindo dos aportes mais antigos. A taxa do CDI tem histórico: quando o Copom mudar, adiciona a nova taxa com a data. Tem simulador de aportes mensais.
+
 - Lançamento com categoria, forma de pagamento (Pix, débito, crédito, dinheiro, boleto) e parcelas no crédito.
 - Cartões com dia de fechamento, vencimento e limite. Cada compra no crédito cai na fatura certa: compra no dia do fechamento ou depois vai para a fatura seguinte; parcelas viram uma por fatura.
 - Painel interativo: gasto acumulado dia a dia contra o mês anterior, categorias (clique para filtrar), formas de pagamento, últimos 6 meses e saldo "lucro do trampo − gastos".

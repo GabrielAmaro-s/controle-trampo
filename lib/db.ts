@@ -79,6 +79,42 @@ CREATE TABLE IF NOT EXISTS suprimentos (
 );
 CREATE INDEX IF NOT EXISTS suprimentos_data_idx ON suprimentos (data);
 
+CREATE TABLE IF NOT EXISTS entradas (
+  id          SERIAL PRIMARY KEY,
+  data        DATE NOT NULL DEFAULT CURRENT_DATE,
+  descricao   TEXT NOT NULL,
+  categoria   TEXT NOT NULL DEFAULT 'Outros',
+  valor       NUMERIC(12,2) NOT NULL CHECK (valor > 0),
+  observacao  TEXT,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS entradas_data_idx ON entradas (data);
+
+CREATE TABLE IF NOT EXISTS reserva_movimentos (
+  id          SERIAL PRIMARY KEY,
+  data        DATE NOT NULL DEFAULT CURRENT_DATE,
+  tipo        TEXT NOT NULL CHECK (tipo IN ('aporte', 'resgate')),
+  valor       NUMERIC(12,2) NOT NULL CHECK (valor > 0),
+  observacao  TEXT,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS taxas_cdi (
+  desde       DATE PRIMARY KEY,
+  taxa_aa     NUMERIC(6,3) NOT NULL CHECK (taxa_aa >= 0)
+);
+INSERT INTO taxas_cdi (desde, taxa_aa)
+SELECT '2000-01-01', 13.65
+WHERE NOT EXISTS (SELECT 1 FROM taxas_cdi);
+
+CREATE TABLE IF NOT EXISTS config (
+  chave       TEXT PRIMARY KEY,
+  valor       TEXT NOT NULL
+);
+INSERT INTO config (chave, valor)
+VALUES ('reserva_pct_cdi', '120')
+ON CONFLICT (chave) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS faturas_pagas (
   cartao_id   INT NOT NULL REFERENCES cartoes(id) ON DELETE CASCADE,
   competencia DATE NOT NULL,

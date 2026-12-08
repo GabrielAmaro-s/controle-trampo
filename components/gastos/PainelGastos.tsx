@@ -20,12 +20,16 @@ type Props = {
   anterior: Lancamento[];
   historico: { mes: string; total: number }[];
   cartoes: CartaoPainel[];
-  lucroServicos: number;
+  /** só empresa: lucro real dos serviços */
+  lucroServicos?: number;
   diasMes: number;
   diasMesAnterior: number;
   modo?: "pessoal" | "empresa";
   /** só empresa: lucro dos serviços antes dos suprimentos */
   lucroBruto?: number;
+  /** só pessoal */
+  entradas?: { atual: number; anterior: number };
+  reserva?: { saldo: number; rendeuMes: number; guardouMes: number; existe: boolean };
 };
 
 function somaPor<T extends string>(lista: Lancamento[], chave: (l: Lancamento) => T) {
@@ -92,7 +96,6 @@ export default function PainelGastos(p: Props) {
   const maxHist = Math.max(1, ...p.historico.map((h) => h.total));
   const mediaHist = p.historico.slice(0, -1).filter((h) => h.total > 0);
   const media = mediaHist.length ? mediaHist.reduce((a, h) => a + h.total, 0) / mediaHist.length : 0;
-  const sobra = p.lucroServicos - totalGeral;
 
   return (
     <>
@@ -128,6 +131,8 @@ export default function PainelGastos(p: Props) {
           <strong>{brl.format(totalAtual)}</strong>
           <Delta atual={totalAtual} anterior={mesCorrente ? anteriorMesmoDia : totalAnterior} />
         </div>
+        {empresa ? (
+          <>
         <div className="kpi">
           <span>Mês anterior</span>
           <strong>{brl.format(totalAnterior)}</strong>
@@ -140,23 +145,57 @@ export default function PainelGastos(p: Props) {
           <strong>{brl.format(totalAtual / Math.max(1, diasDecorridos))}</strong>
           <span className="var neutro">{atual.length} lançamento{atual.length === 1 ? "" : "s"}</span>
         </div>
+          </>
+        ) : (
+          <>
+            <div className="kpi">
+              <span>Entradas do mês</span>
+              <strong className="pos">{brl.format(p.entradas?.atual ?? 0)}</strong>
+              {p.entradas?.anterior ? (
+                <Delta atual={p.entradas.atual} anterior={p.entradas.anterior} menorMelhor={false} />
+              ) : (
+                <Link href="/gastos/entradas" className="var sublinhado">lançar salário e extras</Link>
+              )}
+            </div>
+            <div className="kpi">
+              <span>Saldo do mês</span>
+              <strong className={(p.entradas?.atual ?? 0) - totalGeral < 0 ? "neg" : "pos"}>{brl.format((p.entradas?.atual ?? 0) - totalGeral)}</strong>
+              <span className="var neutro">
+                entradas − gastos{p.reserva?.guardouMes ? ` · guardou ${brl.format(p.reserva.guardouMes)}` : ""}
+              </span>
+            </div>
+          </>
+        )}
         {empresa ? (
           <div className="kpi">
             <span>Lucro real da empresa</span>
-            <strong className={p.lucroServicos < 0 ? "neg" : "pos"}>{brl.format(p.lucroServicos)}</strong>
+            <strong className={(p.lucroServicos ?? 0) < 0 ? "neg" : "pos"}>{brl.format(p.lucroServicos ?? 0)}</strong>
             <span className="var neutro">serviços {brl.format(p.lucroBruto ?? 0)} − suprimentos {brl.format(totalGeral)}</span>
           </div>
         ) : (
           <div className="kpi">
-            <span>Lucro real do trampo − gastos</span>
-            <strong className={sobra < 0 ? "neg" : "pos"}>{brl.format(sobra)}</strong>
-            <span className="var neutro">lucro real (já sem suprimentos): {brl.format(p.lucroServicos)}</span>
+            <span>Maior categoria</span>
+            <strong>{categorias[0] && categorias[0].atual > 0 ? categorias[0].nome : "Nenhuma"}</strong>
+            <span className="var neutro">
+              {categorias[0] && categorias[0].atual > 0
+                ? `${brl.format(categorias[0].atual)} · ${Math.round((categorias[0].atual / Math.max(1, totalGeral)) * 100)}% do mês`
+                : "sem gastos no mês"}
+            </span>
           </div>
         )}
       </section>
 
-      {!empresa && p.cartoes.length > 0 && (
+      {!empresa && (p.cartoes.length > 0 || p.reserva) && (
         <section className="faturas-mini">
+          {p.reserva && (
+            <Link href="/gastos/reserva" className="fatura-mini reserva-mini">
+              <span className="muted">Reserva de emergência</span>
+              <strong>{p.reserva.existe ? brl.format(p.reserva.saldo) : "Começar"}</strong>
+              <span className="muted">
+                {p.reserva.existe ? <>rendeu <b className="pos">{brl.format(p.reserva.rendeuMes)}</b> este mês</> : "registra quanto tu tem guardado"}
+              </span>
+            </Link>
+          )}
           {p.cartoes.map((c) => (
             <Link key={c.id} href={`/gastos/cartoes/${c.id}`} className="fatura-mini">
               <span className="muted">{c.nome} · fatura de {mesCurto(c.comp_atual)}</span>

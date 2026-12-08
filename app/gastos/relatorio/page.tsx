@@ -2,9 +2,11 @@ import Link from "next/link";
 import Shell from "@/components/Shell";
 import SubNav from "@/components/gastos/SubNav";
 import BotaoImprimir from "@/components/BotaoImprimir";
-import { lancamentos, limitesMes, mesValido, listarCartoes, historico, lucroReal, type Lancamento } from "@/lib/gastos";
+import { lancamentos, limitesMes, mesValido, listarCartoes, historico, type Lancamento } from "@/lib/gastos";
 import { somaMes, mesLongo, mesCurto, nomeForma, datasFatura } from "@/lib/fatura";
 import { moeda, dataBR, hoje } from "@/lib/format";
+import { entradas, dadosReserva } from "@/lib/financas";
+import { calcular } from "@/lib/reserva";
 
 export const dynamic = "force-dynamic";
 
@@ -30,14 +32,25 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
   const ant = somaMes(mes, -1);
   const lm = limitesMes(mes);
   const la = limitesMes(ant);
-  const [atual, anterior, cartoes, serv, servAnt, hist] = await Promise.all([
+  const [atual, anterior, cartoes, hist, entA, entB, res] = await Promise.all([
     lancamentos({ de: lm.de, ate: lm.ate, origem: "pessoal" }),
     lancamentos({ de: la.de, ate: la.ate, origem: "pessoal" }),
     listarCartoes(),
-    lucroReal(lm.de, lm.ate),
-    lucroReal(la.de, la.ate),
     historico(mes, 6),
+    entradas(lm.de, lm.ate),
+    entradas(la.de, la.ate),
+    dadosReserva(),
   ]);
+  const totEA = entA.reduce((a, e) => a + e.valor, 0);
+  const totEB = entB.reduce((a, e) => a + e.valor, 0);
+  const fimRes = hoje() < lm.ate ? hoje() : lm.ate;
+  const calcRes = calcular(res.movimentos.filter((m) => m.data <= fimRes), res.taxas, res.pct, fimRes, res.isento);
+  const rendeuMes = calcRes.rendimentoPorMes.get(mes) ?? 0;
+  const tipoA = new Map<string, number>();
+  const tipoB = new Map<string, number>();
+  for (const e of entA) tipoA.set(e.categoria, (tipoA.get(e.categoria) ?? 0) + e.valor);
+  for (const e of entB) tipoB.set(e.categoria, (tipoB.get(e.categoria) ?? 0) + e.valor);
+  const tipos = [...new Set([...tipoA.keys(), ...tipoB.keys()])].sort((x, y) => (tipoA.get(y) ?? 0) - (tipoA.get(x) ?? 0));
   const faturasMes = await Promise.all(cartoes.map(async (c) => ({ c, itens: await lancamentos({ competencia: mes, cartaoId: c.id }) })));
 
   const emAndamento = hoje().slice(0, 7) === mes;
@@ -92,14 +105,14 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
           </span>
         </div>
         <div className="kpi">
-          <span>Lucro real da empresa</span>
-          <strong>{moeda(serv.real)}</strong>
-          <span className="var neutro">{mesCurto(ant)}: {moeda(servAnt.real)}</span>
+          <span>Entradas</span>
+          <strong className="pos">{moeda(totEA)}</strong>
+          <span className="var neutro">{mesCurto(ant)}: {moeda(totEB)}</span>
         </div>
         <div className="kpi">
-          <span>Sobrou (lucro − gastos)</span>
-          <strong className={serv.real - tA < 0 ? "neg" : "pos"}>{moeda(serv.real - tA)}</strong>
-          <span className="var neutro">{mesCurto(ant)}: {moeda(servAnt.real - tB)}</span>
+          <span>Sobrou (entradas − gastos)</span>
+          <strong className={totEA - tA < 0 ? "neg" : "pos"}>{moeda(totEA - tA)}</strong>
+          <span className="var neutro">{mesCurto(ant)}: {moeda(totEB - tB)}</span>
         </div>
         <div className="kpi">
           <span>Média dos meses anteriores</span>
@@ -170,6 +183,39 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
                     <td className="num">{moeda(itens.reduce((a, l) => a + l.valor, 0))}</td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      </div>
+
+      <div className="duas-colunas">
+        <section className="card">
+          <h2>Entradas por tipo</h2>
+          {tipos.length === 0 ? (
+            <p className="muted">Nenhuma entrada registrada. <Link href="/gastos/entradas" className="sublinhado">Lançar entradas</Link></p>
+          ) : (
+            <table className="tabela simples">
+              <thead><tr><th>Tipo</th><th className="num">{mesCurto(mes)}</th><th className="num">{mesCurto(ant)}</th></tr></thead>
+              <tbody>
+                {tipos.map((t) => (
+                  <tr key={t}><td>{t}</td><td className="num pos">{moeda(tipoA.get(t) ?? 0)}</td><td className="num muted">{moeda(tipoB.get(t) ?? 0)}</td></tr>
+                ))}
+                <tr className="sub"><td>Total</td><td className="num">{moeda(totEA)}</td><td className="num">{moeda(totEB)}</td></tr>
+              </tbody>
+            </table>
+          )}
+        </section>
+        <section className="card">
+          <h2>Reserva de emergência</h2>
+          {res.movimentos.length === 0 ? (
+            <p className="muted">Sem reserva registrada. <Link href="/gastos/reserva" className="sublinhado">Começar</Link></p>
+          ) : (
+            <table className="tabela simples">
+              <tbody>
+                <tr><td>Saldo estimado em {dataBR(fimRes)}</td><td className="num">{moeda(calcRes.saldoBruto)}</td></tr>
+                <tr><td>Rendeu no mês (bruto)</td><td className="num pos">{moeda(rendeuMes)}</td></tr>
+                <tr><td>Guardado no mês</td><td className="num">{moeda(res.movimentos.filter((m) => m.data.slice(0, 7) === mes).reduce((a, m) => a + (m.tipo === "aporte" ? m.valor : -m.valor), 0))}</td></tr>
               </tbody>
             </table>
           )}

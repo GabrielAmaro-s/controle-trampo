@@ -2,7 +2,9 @@ import Link from "next/link";
 
 const PESSOAL = [
   ["painel", "/gastos", "Painel"],
-  ["lancamentos", "/gastos/lancamentos", "Lançamentos"],
+  ["lancamentos", "/gastos/lancamentos", "Gastos"],
+  ["entradas", "/gastos/entradas", "Entradas"],
+  ["reserva", "/gastos/reserva", "Reserva"],
   ["cartoes", "/gastos/cartoes", "Cartões e faturas"],
   ["relatorio", "/gastos/relatorio", "Relatório mensal"],
 ] as const;
@@ -13,14 +15,14 @@ const EMPRESA = [
   ["cartoes", "/gastos/cartoes", "Cartões e faturas"],
 ] as const;
 
-type Chave = "painel" | "lancamentos" | "cartoes" | "relatorio" | "novo";
+type Chave = "painel" | "lancamentos" | "entradas" | "reserva" | "cartoes" | "relatorio" | "novo";
 
 export default function SubNav({ ativo, mes, modo = "pessoal" }: { ativo: Chave; mes?: string; modo?: "pessoal" | "empresa" }) {
   const itens = modo === "empresa" ? EMPRESA : PESSOAL;
   return (
     <nav className="subnav nao-imprimir">
       {itens.map(([k, href, nome]) => (
-        <Link key={k} href={mes && k !== "cartoes" ? `${href}?mes=${mes}` : href} className={ativo === k ? "ativo" : ""}>
+        <Link key={k} href={mes && k !== "cartoes" && k !== "reserva" ? `${href}?mes=${mes}` : href} className={ativo === k ? "ativo" : ""}>
           {nome}
         </Link>
       ))}
