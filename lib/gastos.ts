@@ -1,0 +1,227 @@
+import { sql } from "@/lib/db";
+import { competenciaAtual, datasFatura, somaMes } from "@/lib/fatura";
+import { hoje } from "@/lib/format";
+
+/**
+ * Cada gasto vira uma linha por parcela. data_ref é a data da compra + i meses
+ * (é o que conta no mês do painel); competencia é o mês da fatura do cartão.
+ */
+export const PARCELAS_CTE = `
+parcelas AS (
+  SELECT g.id,
+         g.descricao,
+         g.categoria,
+         g.forma_pagamento,
+         g.cartao_id,
+         c.nome                                                       AS cartao,
+         g.parcelas,
+         s.i + 1                                                      AS parcela,
+         TO_CHAR(g.data, 'YYYY-MM-DD')                                AS data_compra,
+         (g.data + MAKE_INTERVAL(months => s.i))::date                AS data_ref,
+         CASE
+           WHEN s.i = g.parcelas - 1 THEN g.valor - ROUND(g.valor / g.parcelas, 2) * (g.parcelas - 1)
+           ELSE ROUND(g.valor / g.parcelas, 2)
+         END::float8                                                  AS valor,
+         g.valor::float8                                              AS valor_total,
+         CASE
+           WHEN g.forma_pagamento = 'credito' AND c.id IS NOT NULL THEN
+             TO_CHAR(DATE_TRUNC('month', g.data) + MAKE_INTERVAL(months => s.i
+               + CASE WHEN EXTRACT(DAY FROM g.data) >= LEAST(c.dia_fechamento, EXTRACT(DAY FROM (DATE_TRUNC('month', g.data) + INTERVAL '1 month - 1 day'))) THEN 1 ELSE 0 END
+               + CASE WHEN c.dia_vencimento <= c.dia_fechamento THEN 1 ELSE 0 END), 'YYYY-MM')
+         END                                                          AS competencia
+  FROM gastos g
+  LEFT JOIN cartoes c
+         ON c.id = g.cartao_id
+  CROSS JOIN LATERAL GENERATE_SERIES(0, g.parcelas - 1) AS s(i)
+)`;
+
+export type Cartao = {
+  id: number;
+  nome: string;
+  dia_fechamento: number;
+  dia_vencimento: number;
+  limite: number | null;
+  ativo: boolean;
+};
+
+export type CartaoResumo = Cartao & {
+  comp_atual: string;
+  fatura_atual: number;
+  em_aberto: number;
+  fechamento_atual: string;
+  vencimento_atual: string;
+};
+
+export async function listarCartoes(soAtivos = false): Promise<Cartao[]> {
+  return sql<Cartao>(
+    `SELECT id,
+       nome,
+       dia_fechamento,
+       dia_vencimento,
+       limite::float8 AS limite,
+       ativo
+FROM cartoes
+${soAtivos ? "WHERE ativo\n" : ""}ORDER BY ativo DESC, nome`,
+  );
+}
+
+/** Cartões com o total da fatura aberta hoje e o total ainda não pago (limite usado). */
+export async function cartoesComFatura(soAtivos = true): Promise<CartaoResumo[]> {
+  const cartoes = await listarCartoes(soAtivos);
+  if (!cartoes.length) return [];
+  const linhas = await sql<{ cartao_id: number; competencia: string; total: number; paga: boolean }>(
+    `WITH ${PARCELAS_CTE}
+SELECT p.cartao_id,
+       p.competencia,
+       SUM(p.valor)::float8   AS total,
+       (fp.cartao_id IS NOT NULL) AS paga
+FROM parcelas p
+LEFT JOIN faturas_pagas fp
+       ON fp.cartao_id = p.cartao_id
+      AND TO_CHAR(fp.competencia, 'YYYY-MM') = p.competencia
+WHERE p.competencia IS NOT NULL
+GROUP BY p.cartao_id, p.competencia, fp.cartao_id`,
+  );
+  const h = hoje();
+  return cartoes.map((c) => {
+    const comp = competenciaAtual(h, c.dia_fechamento, c.dia_vencimento);
+    const minhas = linhas.filter((l) => l.cartao_id === c.id);
+    const datas = datasFatura(comp, c.dia_fechamento, c.dia_vencimento);
+    return {
+      ...c,
+      comp_atual: comp,
+      fatura_atual: minhas.find((l) => l.competencia === comp)?.total ?? 0,
+      em_aberto: minhas.filter((l) => !l.paga).reduce((a, l) => a + l.total, 0),
+      fechamento_atual: datas.fechamento,
+      vencimento_atual: datas.vencimento,
+    };
+  });
+}
+
+export type Fatura = {
+  competencia: string;
+  total: number;
+  qtd: number;
+  paga: boolean;
+  pago_em: string | null;
+  fechamento: string;
+  vencimento: string;
+  status: "aberta" | "fechada" | "vencida" | "paga" | "futura";
+};
+
+export async function faturasDoCartao(c: Cartao): Promise<Fatura[]> {
+  const linhas = await sql<{ competencia: string; total: number; qtd: number; pago_em: string | null }>(
+    `WITH ${PARCELAS_CTE}
+SELECT p.competencia,
+       SUM(p.valor)::float8                AS total,
+       COUNT(*)::int                       AS qtd,
+       TO_CHAR(fp.pago_em, 'YYYY-MM-DD')   AS pago_em
+FROM parcelas p
+LEFT JOIN faturas_pagas fp
+       ON fp.cartao_id = p.cartao_id
+      AND TO_CHAR(fp.competencia, 'YYYY-MM') = p.competencia
+WHERE p.cartao_id = $1
+  AND p.competencia IS NOT NULL
+GROUP BY p.competencia, fp.pago_em
+ORDER BY p.competencia DESC`,
+    [c.id],
+  );
+  const h = hoje();
+  const atual = competenciaAtual(h, c.dia_fechamento, c.dia_vencimento);
+  // garante que a fatura aberta apareça mesmo vazia
+  if (!linhas.some((l) => l.competencia === atual)) linhas.push({ competencia: atual, total: 0, qtd: 0, pago_em: null });
+  linhas.sort((a, b) => b.competencia.localeCompare(a.competencia));
+  return linhas.map((l) => {
+    const d = datasFatura(l.competencia, c.dia_fechamento, c.dia_vencimento);
+    let status: Fatura["status"];
+    if (l.pago_em) status = "paga";
+    else if (l.competencia > atual) status = "futura";
+    else if (l.competencia === atual) status = "aberta";
+    else if (h > d.vencimento) status = "vencida";
+    else status = "fechada";
+    return { ...l, ...d, paga: !!l.pago_em, status };
+  });
+}
+
+export type Lancamento = {
+  id: number;
+  descricao: string;
+  categoria: string;
+  forma_pagamento: string;
+  cartao_id: number | null;
+  cartao: string | null;
+  parcelas: number;
+  parcela: number;
+  data_compra: string;
+  data_ref: string;
+  valor: number;
+  valor_total: number;
+  competencia: string | null;
+};
+
+export async function lancamentos(filtro: { de?: string; ate?: string; competencia?: string; cartaoId?: number }) {
+  const cond: string[] = [];
+  const params: unknown[] = [];
+  if (filtro.de) { params.push(filtro.de); cond.push(`data_ref >= $${params.length}`); }
+  if (filtro.ate) { params.push(filtro.ate); cond.push(`data_ref <= $${params.length}`); }
+  if (filtro.competencia) { params.push(filtro.competencia); cond.push(`competencia = $${params.length}`); }
+  if (filtro.cartaoId) { params.push(filtro.cartaoId); cond.push(`cartao_id = $${params.length}`); }
+  return sql<Lancamento>(
+    `WITH ${PARCELAS_CTE}
+SELECT id,
+       descricao,
+       categoria,
+       forma_pagamento,
+       cartao_id,
+       cartao,
+       parcelas,
+       parcela,
+       data_compra,
+       TO_CHAR(data_ref, 'YYYY-MM-DD') AS data_ref,
+       valor,
+       valor_total,
+       competencia
+FROM parcelas
+${cond.length ? `WHERE ${cond.join("\n  AND ")}\n` : ""}ORDER BY data_ref DESC, id DESC`,
+    params,
+  );
+}
+
+/** Intervalo de datas de um mês "YYYY-MM". */
+export function limitesMes(ym: string) {
+  const [a, m] = ym.split("-").map(Number);
+  const fim = new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10);
+  return { de: `${ym}-01`, ate: fim, dias: Number(fim.slice(8)) };
+}
+
+/** Totais por mês (data_ref) dos últimos n meses até `ym`. */
+export async function historico(ym: string, n = 6) {
+  const inicio = somaMes(ym, -(n - 1));
+  const { ate } = limitesMes(ym);
+  const linhas = await sql<{ mes: string; total: number }>(
+    `WITH ${PARCELAS_CTE}
+SELECT TO_CHAR(data_ref, 'YYYY-MM') AS mes,
+       SUM(valor)::float8             AS total
+FROM parcelas
+WHERE data_ref BETWEEN $1 AND $2
+GROUP BY 1`,
+    [`${inicio}-01`, ate],
+  );
+  return Array.from({ length: n }, (_, i) => {
+    const mes = somaMes(inicio, i);
+    return { mes, total: linhas.find((l) => l.mes === mes)?.total ?? 0 };
+  });
+}
+
+export function mesValido(m?: string): string {
+  return m && /^\d{4}-\d{2}$/.test(m) ? m : hoje().slice(0, 7);
+}
+
+export async function sugestoesGasto() {
+  const [cats, descs, forma] = await Promise.all([
+    sql<{ v: string }>(`SELECT categoria AS v\nFROM gastos\nGROUP BY categoria\nORDER BY COUNT(*) DESC`),
+    sql<{ v: string }>(`SELECT MIN(descricao) AS v\nFROM gastos\nGROUP BY LOWER(TRIM(descricao))\nORDER BY COUNT(*) DESC\nLIMIT 150`),
+    sql<{ v: string }>(`SELECT forma_pagamento AS v\nFROM gastos\nGROUP BY forma_pagamento\nORDER BY COUNT(*) DESC\nLIMIT 1`),
+  ]);
+  return { categoriasUsadas: cats.map((c) => c.v), descricoes: descs.map((d) => d.v), formaPadrao: forma[0]?.v ?? "pix" };
+}

@@ -74,7 +74,7 @@ VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
     );
   }
   revalidatePath("/", "layout");
-  redirect(form.get("continuar") === "1" ? "/servicos/novo?ok=1" : "/servicos?ok=1");
+  redirect(form.get("continuar") === "1" ? `/servicos/novo?ok=${Date.now()}` : "/servicos?ok=1");
 }
 
 export async function excluirServico(form: FormData) {

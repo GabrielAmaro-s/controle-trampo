@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { excluirServico } from "@/app/actions";
 
-export default function BotaoExcluir({ id }: { id: number }) {
+export default function BotaoExcluir({ id, acao = excluirServico }: { id: number; acao?: (form: FormData) => Promise<void> }) {
   const [confirmar, setConfirmar] = useState(false);
   if (!confirmar)
     return (
@@ -12,7 +12,7 @@ export default function BotaoExcluir({ id }: { id: number }) {
       </button>
     );
   return (
-    <form action={excluirServico} className="confirmar">
+    <form action={acao} className="confirmar">
       <input type="hidden" name="id" value={id} />
       <span>Excluir mesmo?</span>
       <button className="btn perigo">Sim, excluir</button>

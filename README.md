@@ -10,6 +10,14 @@ Controle simples de serviços de informática: cadastro de serviços, cálculo a
 - Exportação para planilha (CSV que abre no Excel) e impressão/PDF.
 - Login com usuário e senha definidos nas variáveis de ambiente.
 
+### Gastos pessoais
+
+- Lançamento com categoria, forma de pagamento (Pix, débito, crédito, dinheiro, boleto) e parcelas no crédito.
+- Cartões com dia de fechamento, vencimento e limite. Cada compra no crédito cai na fatura certa: compra no dia do fechamento ou depois vai para a fatura seguinte; parcelas viram uma por fatura.
+- Painel interativo: gasto acumulado dia a dia contra o mês anterior, categorias (clique para filtrar), formas de pagamento, últimos 6 meses e saldo "lucro do trampo − gastos".
+- Faturas por cartão com status (aberta, fechada, vencida, paga, futura) e botão para marcar como paga.
+- Relatório mensal imprimível com comparação contra o mês anterior.
+
 ## Variáveis de ambiente
 
 | Nome | Para que serve |
