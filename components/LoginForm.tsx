@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { entrar } from "@/app/actions";
+import { Marca } from "@/components/Logo";
 
 export default function LoginForm({ cadastroAberto }: { cadastroAberto: boolean }) {
   const [estado, acao, enviando] = useActionState(entrar, {});
   return (
     <form action={acao} className="card">
-      <div className="logo grande">⚙</div>
+      <div className="auth-marca"><Marca tamanho={44} escuro={false} /></div>
       <h1>Entrar</h1>
       <label>
         E-mail

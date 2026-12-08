@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { cadastrar } from "@/app/actions";
 import EscolhaModulos from "@/components/EscolhaModulos";
+import { Marca } from "@/components/Logo";
 
 export default function CadastroForm() {
   const [estado, acao, enviando] = useActionState(cadastrar, {});
   return (
     <form action={acao} className="card largo">
-      <div className="logo grande">⚙</div>
+      <div className="auth-marca"><Marca tamanho={44} escuro={false} /></div>
       <h1>Criar conta</h1>
       <EscolhaModulos inicial={(estado?.modulos as "pessoal" | "profissional" | "ambos") || "ambos"} key={`m${estado?.tentativa ?? 0}`} />
       <label>

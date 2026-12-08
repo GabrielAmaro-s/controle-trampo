@@ -1,6 +1,6 @@
-# Controle de Trampo
+# myControl
 
-Controle simples de serviços de informática: cadastro de serviços, cálculo automático do acréscimo sobre peças e relatórios de faturamento e lucro.
+Controle financeiro pessoal e profissional (serviços de informática, suprimentos, gastos pessoais, reserva): cadastro de serviços, cálculo automático do acréscimo sobre peças e relatórios de faturamento e lucro.
 
 ## O que faz
 

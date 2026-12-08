@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { sair } from "@/app/actions";
+import { Marca } from "@/components/Logo";
 import { usuarioAtual } from "@/lib/auth";
 import { usaPessoal, usaProfissional, inicioDe } from "@/lib/jwt";
 
@@ -22,14 +23,13 @@ export default async function Shell({ ativo, children }: { ativo: Aba; children:
       {texto}
     </Link>
   );
-  const marca = pro && !pes ? "Controle de Serviços" : pes && !pro ? "Minhas Finanças" : "Controle de Serviços";
 
   return (
     <>
       <header className="topo">
         <div className="topo-in">
           <Link href={u ? inicioDe(u.modulos) : "/"} className="marca">
-            <span className="logo">⚙</span> {marca}
+            <Marca tamanho={30} />
           </Link>
           <nav>
             {pro && item("/", "inicio", "Início")}

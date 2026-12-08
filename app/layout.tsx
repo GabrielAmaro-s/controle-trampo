@@ -2,8 +2,10 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Controle de Serviços",
-  description: "Controle de serviços de informática",
+  title: { default: "myControl", template: "%s · myControl" },
+  description: "Controle financeiro pessoal e profissional",
+  applicationName: "myControl",
+  appleWebApp: { title: "myControl", capable: true, statusBarStyle: "black-translucent" },
   robots: { index: false, follow: false },
 };
 

@@ -414,3 +414,15 @@ input[type="range"] { padding: 0; accent-color: var(--pri); height: 38px; }
   .sair-mobile { display: none !important; }
   .modulos { grid-template-columns: 1fr; }
 }
+
+/* ===== Marca myControl ===== */
+.marca-mc { display: inline-flex; align-items: center; gap: 0.5em; line-height: 1; letter-spacing: -0.02em; }
+.marca-mc svg { flex: none; border-radius: 22%; }
+.mc-my { font-weight: 400; }
+.mc-control { font-weight: 700; }
+.marca-mc.sobre-escuro .mc-my { color: #5eead4; }
+.marca-mc.sobre-escuro .mc-control { color: #fff; }
+.marca-mc.sobre-claro .mc-my { color: var(--pri); }
+.marca-mc.sobre-claro .mc-control { color: var(--escuro); }
+.auth-marca { display: flex; justify-content: center; margin-bottom: 4px; }
+.auth h1 { font-size: 1.15rem; color: var(--muted); font-weight: 500; }
