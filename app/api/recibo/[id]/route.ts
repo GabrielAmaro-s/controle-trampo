@@ -1,10 +1,11 @@
-import { renderToBuffer } from "@react-pdf/renderer";
-import ReciboPdf from "@/components/ReciboPdf";
 import { sql, SELECT_SERVICO, type Servico } from "@/lib/db";
 import { usuarioAtual } from "@/lib/auth";
 import { usaProfissional } from "@/lib/jwt";
 import { dadosEmissor, numeroRecibo, valorPorExtenso } from "@/lib/recibo";
 import { hoje } from "@/lib/format";
+import { registrarFontesPdf } from "@/lib/pdf-fontes";
+import { criarReciboPdf } from "@/components/ReciboPdf";
+import type * as ReactPdf from "@react-pdf/renderer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,7 +20,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!servico) return new Response("Serviço não encontrado", { status: 404 });
 
   const [numero, emissor] = await Promise.all([numeroRecibo(u.id, id), dadosEmissor(u.id, u.nome)]);
-  const pdf = await renderToBuffer(
+  // as fontes precisam estar registradas ANTES de a biblioteca de PDF ser carregada
+  await registrarFontesPdf();
+  // import nativo: fora do empacotamento do Next, que pré-carrega todos os módulos ao iniciar
+  const R: typeof ReactPdf = await import(/* webpackIgnore: true */ "@react-pdf/renderer");
+  const ReciboPdf = criarReciboPdf(R);
+  const pdf = await R.renderToBuffer(
     ReciboPdf({
       numero: numero ?? 0,
       emissao: hoje(),

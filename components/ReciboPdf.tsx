@@ -1,7 +1,4 @@
-import { Document, Page, View, Text, StyleSheet, Svg, Rect, Path, Defs, LinearGradient, Stop, Font } from "@react-pdf/renderer";
-
-// sem hifenização automática: palavras só quebram inteiras
-Font.registerHyphenationCallback((palavra) => [palavra]);
+import type * as ReactPdf from "@react-pdf/renderer";
 import type { DadosEmissor } from "@/lib/recibo";
 
 export type DadosRecibo = {
@@ -40,6 +37,15 @@ const somaDias = (iso: string, n: number) => {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 };
+
+/**
+ * O modelo recebe a biblioteca de PDF como parâmetro em vez de importá-la:
+ * assim ela só é carregada depois de as fontes serem registradas (ver lib/pdf-fontes.ts).
+ */
+export function criarReciboPdf(R: typeof ReactPdf) {
+  const { Document, Page, View, Text, StyleSheet, Svg, Rect, Path, Defs, LinearGradient, Stop, Font } = R;
+  // sem hifenização automática: palavras só quebram inteiras
+  Font.registerHyphenationCallback((palavra) => [palavra]);
 
 const s = StyleSheet.create({
   pagina: { paddingTop: 40, paddingBottom: 56, paddingHorizontal: 46, fontFamily: "Helvetica", fontSize: 10, color: ESCURO, lineHeight: 1.4 },
@@ -103,7 +109,7 @@ function MiniLogo() {
   );
 }
 
-export default function ReciboPdf({ numero, emissao, emissor, servico, extenso }: DadosRecibo) {
+function ReciboPdf({ numero, emissao, emissor, servico, extenso }: DadosRecibo) {
   const num = String(numero).padStart(4, "0");
   const titulo = emissor.titulo.trim() || (servico.pago ? "RECIBO" : "COMPROVANTE");
   const tamTitulo = titulo.length <= 12 ? 20 : titulo.length <= 20 ? 16 : 13;
@@ -233,4 +239,7 @@ export default function ReciboPdf({ numero, emissao, emissor, servico, extenso }
       </Page>
     </Document>
   );
+}
+
+  return ReciboPdf;
 }

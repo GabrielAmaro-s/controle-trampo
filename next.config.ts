@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {
+  // o gerador de PDF roda direto do node_modules (não empacotado)
+  serverExternalPackages: ["pdfkit", "@react-pdf/renderer"],
+};
 
 export default nextConfig;
