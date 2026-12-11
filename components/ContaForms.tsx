@@ -67,10 +67,14 @@ export function ModulosForm({ atual }: { atual: Modulos }) {
   );
 }
 
-export function ReciboConfigForm({ d }: { d: { nome: string; documento: string; telefone: string; email: string; endereco: string; cidade: string; garantia_dias: number; garantia_texto: string } }) {
+export function ReciboConfigForm({ d }: { d: { titulo: string; nome: string; documento: string; telefone: string; email: string; endereco: string; cidade: string; garantia_dias: number; garantia_texto: string } }) {
   const [e, acao, env] = useActionState(salvarDadosRecibo, {});
   return (
     <form action={acao} className="form">
+      <label>
+        Título do recibo <span className="muted">(o texto grande no canto do recibo)</span>
+        <input name="titulo" defaultValue={d.titulo} maxLength={40} placeholder="Vazio = RECIBO (pago) ou COMPROVANTE (a receber)" />
+      </label>
       <div className="grid2">
         <label>
           Nome no recibo

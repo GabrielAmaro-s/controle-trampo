@@ -1,4 +1,7 @@
-import { Document, Page, View, Text, StyleSheet, Svg, Rect, Path, Defs, LinearGradient, Stop } from "@react-pdf/renderer";
+import { Document, Page, View, Text, StyleSheet, Svg, Rect, Path, Defs, LinearGradient, Stop, Font } from "@react-pdf/renderer";
+
+// sem hifenização automática: palavras só quebram inteiras
+Font.registerHyphenationCallback((palavra) => [palavra]);
 import type { DadosEmissor } from "@/lib/recibo";
 
 export type DadosRecibo = {
@@ -43,8 +46,8 @@ const s = StyleSheet.create({
   topo: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
   emissorNome: { fontFamily: "Helvetica-Bold", fontSize: 17, lineHeight: 1.2, marginBottom: 4 },
   emissorInfo: { color: CINZA, fontSize: 9.5 },
-  caixaTitulo: { alignItems: "flex-end" },
-  titulo: { fontFamily: "Helvetica-Bold", fontSize: 20, color: VERDE, letterSpacing: 1, lineHeight: 1.15, marginBottom: 6 },
+  caixaTitulo: { alignItems: "flex-end", maxWidth: 210, marginLeft: 16 },
+  titulo: { fontFamily: "Helvetica-Bold", fontSize: 20, color: VERDE, letterSpacing: 1, lineHeight: 1.15, marginBottom: 6, textAlign: "right" },
   numero: { fontFamily: "Helvetica-Bold", fontSize: 11, lineHeight: 1.2 },
   pequeno: { fontSize: 9, color: CINZA },
   faixa: { height: 3, backgroundColor: VERDE, marginTop: 16, marginBottom: 18, borderRadius: 2 },
@@ -102,7 +105,8 @@ function MiniLogo() {
 
 export default function ReciboPdf({ numero, emissao, emissor, servico, extenso }: DadosRecibo) {
   const num = String(numero).padStart(4, "0");
-  const titulo = servico.pago ? "RECIBO" : "COMPROVANTE";
+  const titulo = emissor.titulo.trim() || (servico.pago ? "RECIBO" : "COMPROVANTE");
+  const tamTitulo = titulo.length <= 12 ? 20 : titulo.length <= 20 ? 16 : 13;
   const fimGarantia = somaDias(servico.data, emissor.garantia_dias);
   const contato = [emissor.documento && (emissor.documento.replace(/\D/g, "").length > 11 ? `CNPJ ${emissor.documento}` : `CPF ${emissor.documento}`), emissor.telefone, emissor.email]
     .filter(Boolean)
@@ -119,7 +123,7 @@ export default function ReciboPdf({ numero, emissao, emissor, servico, extenso }
             {emissor.endereco ? <Text style={s.emissorInfo}>{emissor.endereco}</Text> : null}
           </View>
           <View style={s.caixaTitulo}>
-            <Text style={s.titulo}>{titulo}</Text>
+            <Text style={[s.titulo, { fontSize: tamTitulo, letterSpacing: emissor.titulo.trim() ? 0.2 : 1 }]}>{titulo}</Text>
             <Text style={s.numero}>Nº {num}</Text>
             <Text style={s.pequeno}>Emitido em {dataBR(emissao)}</Text>
           </View>

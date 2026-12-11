@@ -80,6 +80,7 @@ export async function salvarDadosRecibo(_: unknown, form: FormData): Promise<R> 
   const nome = texto(form.get("nome"));
   if (!nome) return { erro: "Informe o nome que vai no recibo." };
   await salvarEmissor(u.id, {
+    titulo: texto(form.get("titulo")).slice(0, 40),
     nome,
     documento: texto(form.get("documento")),
     telefone: texto(form.get("telefone")),

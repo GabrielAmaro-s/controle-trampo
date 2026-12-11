@@ -433,3 +433,4 @@ input[type="range"] { padding: 0; accent-color: var(--pri); height: 38px; }
 .link-recibo { font-size: 12.5px; color: var(--pri); text-decoration: underline; white-space: nowrap; }
 @media (max-width: 640px) { .grid-garantia { grid-template-columns: 1fr; } }
 .tabela td[data-l="Pagamento"] form { display: flex; align-items: center; gap: 10px; }
+.grid2, .grid3 { align-items: end; }
