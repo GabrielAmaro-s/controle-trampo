@@ -60,10 +60,16 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
         </label>
       </div>
 
-      <label>
-        Serviço realizado
-        <input name="descricao" list="lista-descricoes" defaultValue={servico?.descricao} placeholder="Ex.: Formatação + troca de SSD" required autoComplete="off" />
-      </label>
+      <div className="grid2">
+        <label>
+          Serviço realizado
+          <input name="descricao" list="lista-descricoes" defaultValue={servico?.descricao} placeholder="Ex.: Formatação + troca de SSD" required autoComplete="off" />
+        </label>
+        <label>
+          Equipamento <span className="muted">(opcional)</span>
+          <input name="equipamento" defaultValue={servico?.equipamento ?? ""} placeholder="Ex.: Notebook Dell Inspiron 15" autoComplete="off" />
+        </label>
+      </div>
 
       <fieldset>
         <legend>Peça (opcional)</legend>
@@ -161,6 +167,11 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
         <button type="submit" className="btn primario" disabled={enviando}>
           {enviando ? "Salvando..." : servico ? "Salvar alterações" : "Salvar serviço"}
         </button>
+        {!servico && (
+          <button type="submit" name="continuar" value="recibo" className="btn" disabled={enviando}>
+            Salvar e emitir recibo
+          </button>
+        )}
         {!servico && (
           <button type="submit" name="continuar" value="1" className="btn" disabled={enviando}>
             Salvar e cadastrar outro

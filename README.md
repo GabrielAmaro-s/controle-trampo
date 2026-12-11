@@ -7,6 +7,7 @@ Controle financeiro pessoal e profissional (serviços de informática, supriment
 - Cadastro de serviço: data, cliente, descrição, peça, custo, % de acréscimo (calcula o valor da peça sozinho), mão de obra, outros gastos e se já foi pago.
 - Início com o resumo do mês, comparação com o mesmo período do mês anterior e lista do que falta receber.
 - Relatórios por semana, mês, 90 dias, ano ou intervalo livre: gráfico, de onde vem o dinheiro, serviços e clientes que mais dão lucro, dicas automáticas.
+- **Recibo em PDF** por serviço: dados do emissor (Minha conta → Dados do recibo), cliente, equipamento, mão de obra e peça (sem mostrar custo nem margem), total por extenso, numeração sequencial por conta, garantia configurável (padrão 30 dias, com data de vencimento) e assinatura. Serviço não pago sai como "Comprovante".
 - Exportação para planilha (CSV que abre no Excel) e impressão/PDF.
 - Login com usuário e senha definidos nas variáveis de ambiente.
 

@@ -37,6 +37,9 @@ export default function TabelaServicos({ servicos }: { servicos: Servico[] }) {
                   <button className={`tag ${s.pago ? "ok" : "pend"}`} title="Clique para alternar">
                     {s.pago ? "Pago" : "A receber"}
                   </button>
+                  <a href={`/api/recibo/${s.id}`} target="_blank" rel="noopener" className="link-recibo" title="Abrir recibo em PDF">
+                    Recibo
+                  </a>
                 </form>
               </td>
             </tr>

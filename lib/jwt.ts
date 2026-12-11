@@ -44,6 +44,6 @@ export const inicioDe = (m: Modulos) => (usaProfissional(m) ? "/" : "/gastos");
 export function moduloDaRota(path: string): "pessoal" | "profissional" | null {
   if (path === "/gastos/cartoes" || path.startsWith("/gastos/cartoes/")) return null; // cartões servem aos dois módulos
   if (path === "/gastos" || path.startsWith("/gastos/")) return "pessoal";
-  if (path === "/" || ["/servicos", "/relatorios", "/suprimentos", "/api/exportar"].some((p) => path === p || path.startsWith(p + "/"))) return "profissional";
+  if (path === "/" || ["/servicos", "/relatorios", "/suprimentos", "/api/exportar", "/api/recibo"].some((p) => path === p || path.startsWith(p + "/"))) return "profissional";
   return null;
 }

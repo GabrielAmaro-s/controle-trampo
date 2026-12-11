@@ -9,6 +9,7 @@
   },
   "author": "",
   "dependencies": {
+    "@react-pdf/renderer": "^4.9.2",
     "jose": "^5.10.0",
     "next": "^15.5.29",
     "pg": "^8.23.1",

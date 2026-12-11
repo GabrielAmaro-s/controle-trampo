@@ -426,3 +426,10 @@ input[type="range"] { padding: 0; accent-color: var(--pri); height: 38px; }
 .marca-mc.sobre-claro .mc-control { color: var(--escuro); }
 .auth-marca { display: flex; justify-content: center; margin-bottom: 4px; }
 .auth h1 { font-size: 1.15rem; color: var(--muted); font-weight: 500; }
+
+/* ===== Recibo ===== */
+.grid-garantia { display: grid; grid-template-columns: 160px 1fr; gap: 14px; }
+.btn-recibo { display: inline-flex; align-items: center; gap: 6px; }
+.link-recibo { font-size: 12.5px; color: var(--pri); text-decoration: underline; white-space: nowrap; }
+@media (max-width: 640px) { .grid-garantia { grid-template-columns: 1fr; } }
+.tabela td[data-l="Pagamento"] form { display: flex; align-items: center; gap: 10px; }

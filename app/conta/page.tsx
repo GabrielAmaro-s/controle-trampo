@@ -1,5 +1,7 @@
 import Shell from "@/components/Shell";
-import { PerfilForm, SenhaForm, ModulosForm } from "@/components/ContaForms";
+import { PerfilForm, SenhaForm, ModulosForm, ReciboConfigForm } from "@/components/ContaForms";
+import { dadosEmissor } from "@/lib/recibo";
+import { usaProfissional } from "@/lib/jwt";
 import { alternarCadastro, sairDeTodos } from "@/app/conta/actions";
 import { exigirUsuario } from "@/lib/auth";
 import { sql } from "@/lib/db";
@@ -21,6 +23,7 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
       ])
     : null;
   const aberto = admin?.[0][0]?.valor === "1";
+  const emissor = usaProfissional(u.modulos) ? await dadosEmissor(u.id, u.nome) : null;
 
   return (
     <Shell ativo="conta">
@@ -41,6 +44,14 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
         <h2>O que tu usa</h2>
         <ModulosForm atual={u.modulos} />
       </section>
+
+      {emissor && (
+        <section className="card" id="recibo">
+          <h2>Dados do recibo</h2>
+          <p className="muted mb">O que aparece no cabeçalho dos recibos e na garantia.</p>
+          <ReciboConfigForm d={emissor} />
+        </section>
+      )}
 
       <section className="card">
         <h2>Dados</h2>

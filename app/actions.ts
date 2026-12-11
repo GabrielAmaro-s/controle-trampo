@@ -108,8 +108,10 @@ export async function salvarServico(_: unknown, form: FormData): Promise<{ erro?
   const outros = numero(form.get("outros_custos"));
   const pago = form.get("pago") === "on";
   const obs = texto(form.get("observacao")) || null;
+  const equipamento = texto(form.get("equipamento")) || null;
 
-  const valores = [u.id, data, cliente, descricao, peca, custoPeca, acrescimo, valorPeca, valorServico, outros, pago, obs];
+  const valores = [u.id, data, cliente, descricao, peca, custoPeca, acrescimo, valorPeca, valorServico, outros, pago, obs, equipamento];
+  let salvoId = id;
   if (id) {
     await sql(
       `UPDATE servicos
@@ -123,20 +125,25 @@ SET data          = $2,
     valor_servico = $9,
     outros_custos = $10,
     pago          = $11,
-    observacao    = $12
+    observacao    = $12,
+    equipamento   = $13
 WHERE usuario_id = $1
-  AND id = $13`,
+  AND id = $14`,
       [...valores, id],
     );
   } else {
-    await sql(
-      `INSERT INTO servicos (usuario_id, data, cliente, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos, pago, observacao)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+    const [novo] = await sql<{ id: number }>(
+      `INSERT INTO servicos (usuario_id, data, cliente, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos, pago, observacao, equipamento)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+RETURNING id`,
       valores,
     );
+    salvoId = novo.id;
   }
   revalidatePath("/", "layout");
-  redirect(form.get("continuar") === "1" ? `/servicos/novo?ok=${Date.now()}` : "/servicos?ok=1");
+  const depois = form.get("continuar");
+  if (depois === "recibo") redirect(`/servicos/${salvoId}?recibo=1`);
+  redirect(depois === "1" ? `/servicos/novo?ok=${Date.now()}` : "/servicos?ok=1");
 }
 
 export async function excluirServico(form: FormData) {

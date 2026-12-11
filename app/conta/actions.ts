@@ -71,3 +71,24 @@ SET valor = CASE WHEN app_config.valor = '1' THEN '0' ELSE '1' END`,
   );
   revalidatePath("/conta");
 }
+
+export async function salvarDadosRecibo(_: unknown, form: FormData): Promise<R> {
+  const u = await exigirUsuario("profissional");
+  const { salvarEmissor, GARANTIA_PADRAO } = await import("@/lib/recibo");
+  const dias = Math.round(Number(texto(form.get("garantia_dias")) || "30"));
+  if (!Number.isFinite(dias) || dias < 0 || dias > 3650) return { erro: "Dias de garantia: de 0 a 3650 (0 tira a garantia do recibo)." };
+  const nome = texto(form.get("nome"));
+  if (!nome) return { erro: "Informe o nome que vai no recibo." };
+  await salvarEmissor(u.id, {
+    nome,
+    documento: texto(form.get("documento")),
+    telefone: texto(form.get("telefone")),
+    email: texto(form.get("email")),
+    endereco: texto(form.get("endereco")),
+    cidade: texto(form.get("cidade")),
+    garantia_dias: dias,
+    garantia_texto: texto(form.get("garantia_texto")) || GARANTIA_PADRAO,
+  });
+  revalidatePath("/conta");
+  return { ok: "Dados do recibo salvos." };
+}

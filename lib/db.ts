@@ -145,6 +145,9 @@ ALTER TABLE taxas_cdi DROP CONSTRAINT IF EXISTS taxas_cdi_pkey;
 CREATE UNIQUE INDEX IF NOT EXISTS taxas_cdi_usuario_desde_idx ON taxas_cdi (usuario_id, desde);
 ALTER TABLE config DROP CONSTRAINT IF EXISTS config_pkey;
 CREATE UNIQUE INDEX IF NOT EXISTS config_usuario_chave_idx ON config (usuario_id, chave);
+ALTER TABLE servicos ADD COLUMN IF NOT EXISTS equipamento TEXT;
+ALTER TABLE servicos ADD COLUMN IF NOT EXISTS recibo_numero INT;
+CREATE UNIQUE INDEX IF NOT EXISTS servicos_recibo_idx ON servicos (usuario_id, recibo_numero) WHERE recibo_numero IS NOT NULL;
 `;
 
 /**
@@ -214,6 +217,8 @@ export type Servico = {
   outros_custos: number;
   pago: boolean;
   observacao: string | null;
+  equipamento: string | null;
+  recibo_numero: number | null;
   total: number;
   custo_total: number;
   lucro: number;
@@ -232,6 +237,8 @@ SELECT id,
        outros_custos::float8                          AS outros_custos,
        pago,
        observacao,
+       equipamento,
+       recibo_numero,
        (valor_peca + valor_servico)::float8           AS total,
        (custo_peca + outros_custos)::float8           AS custo_total,
        (valor_peca + valor_servico - custo_peca - outros_custos)::float8 AS lucro

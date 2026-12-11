@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { salvarPerfil, alterarSenha, alterarModulos } from "@/app/conta/actions";
+import { salvarPerfil, alterarSenha, alterarModulos, salvarDadosRecibo } from "@/app/conta/actions";
 import EscolhaModulos from "@/components/EscolhaModulos";
 import type { Modulos } from "@/lib/jwt";
 
@@ -63,6 +63,55 @@ export function ModulosForm({ atual }: { atual: Modulos }) {
       <p className="dica">Trocar não apaga nada: o que tu já lançou só fica escondido e volta se tu ativar de novo.</p>
       <Msg e={e} />
       <div className="acoes"><button className="btn primario" disabled={env}>Salvar escolha</button></div>
+    </form>
+  );
+}
+
+export function ReciboConfigForm({ d }: { d: { nome: string; documento: string; telefone: string; email: string; endereco: string; cidade: string; garantia_dias: number; garantia_texto: string } }) {
+  const [e, acao, env] = useActionState(salvarDadosRecibo, {});
+  return (
+    <form action={acao} className="form">
+      <div className="grid2">
+        <label>
+          Nome no recibo
+          <input name="nome" defaultValue={d.nome} placeholder="Ex.: Gabriel Amaro Informática" required />
+        </label>
+        <label>
+          CPF ou CNPJ <span className="muted">(opcional)</span>
+          <input name="documento" defaultValue={d.documento} inputMode="numeric" placeholder="000.000.000-00" />
+        </label>
+      </div>
+      <div className="grid3">
+        <label>
+          Telefone / WhatsApp
+          <input name="telefone" defaultValue={d.telefone} inputMode="tel" placeholder="(53) 90000-0000" />
+        </label>
+        <label>
+          E-mail de contato
+          <input name="email" type="email" defaultValue={d.email} placeholder="Opcional" />
+        </label>
+        <label>
+          Cidade
+          <input name="cidade" defaultValue={d.cidade} placeholder="Ex.: Pelotas/RS" />
+        </label>
+      </div>
+      <label>
+        Endereço <span className="muted">(opcional)</span>
+        <input name="endereco" defaultValue={d.endereco} placeholder="Rua, número, bairro" />
+      </label>
+      <div className="grid-garantia">
+        <label>
+          Dias de garantia
+          <input name="garantia_dias" type="number" min={0} max={3650} defaultValue={d.garantia_dias} />
+        </label>
+        <label>
+          Texto da garantia
+          <textarea name="garantia_texto" rows={3} defaultValue={d.garantia_texto} />
+        </label>
+      </div>
+      <p className="dica">Coloca 0 dias para o recibo sair sem garantia.</p>
+      <Msg e={e} />
+      <div className="acoes"><button className="btn primario" disabled={env}>Salvar dados do recibo</button></div>
     </form>
   );
 }
