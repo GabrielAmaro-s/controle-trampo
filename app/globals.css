@@ -426,6 +426,27 @@ input[type="range"] { padding: 0; accent-color: var(--pri); height: 38px; }
 .tabela td[data-l="Pagamento"] form { display: flex; align-items: center; gap: 10px; }
 .grid2, .grid3 { align-items: end; }
 
+/* integração iPhone */
+.tag-auto { display: inline-block; font-size: 11px; background: #e0f2fe; color: #075985; border-radius: 99px; padding: 1px 7px; margin-left: 6px; font-weight: 600; vertical-align: 1px; }
+.integracao .tag { cursor: default; }
+.chave-nova { background: var(--pri-claro); border: 1px solid #99f6e4; border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; margin-bottom: 10px; }
+.chave-nova p { margin: 0; }
+.copiar { display: grid; gap: 4px; min-width: 0; }
+.chave-nova > * { min-width: 0; }
+.copiar .muted { font-size: 12.5px; }
+.copiar-linha { display: flex; gap: 8px; align-items: center; }
+.copiar-linha code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 9px 10px; font-size: 13px; }
+.passo-a-passo { margin-top: 12px; border-top: 1px solid var(--borda); padding-top: 10px; }
+.passo-a-passo summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.passo-a-passo ol { padding-left: 20px; margin: 8px 0; display: grid; gap: 8px; line-height: 1.45; }
+.passo-a-passo ul { padding-left: 18px; margin: 6px 0 0; }
+.passo-a-passo code { background: #f1f5f9; border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+.integracao .lista-simples { list-style: none; margin: 0; padding: 0; }
+.integracao .lista-simples li + li { border-top: 1px solid #f1f5f9; }
+.integracao .lista-simples a { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; color: inherit; }
+.integracao h3 { font-size: 15px; margin: 16px 0 6px; }
+@media (max-width: 640px) { .tag-auto { font-size: 11.5px; } .copiar-linha code { font-size: 12.5px; } }
+
 /* =====================================================================
    CELULAR (revisão de responsividade)
    ===================================================================== */

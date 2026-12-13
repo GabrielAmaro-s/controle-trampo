@@ -172,3 +172,26 @@ export async function alternarFaturaPaga(form: FormData) {
   if (!apagou.length) await sql(`INSERT INTO faturas_pagas (cartao_id, competencia)\nVALUES ($1, $2)`, [id, `${comp}-01`]);
   revalidatePath("/gastos", "layout");
 }
+
+export async function gerarChaveIntegracao(_: unknown, _form: FormData): Promise<{ chave?: string; erro?: string }> {
+  const u = await exigirUsuario("pessoal");
+  const { novaChave, hashChave } = await import("@/lib/integracao");
+  const chave = novaChave();
+  await sql(
+    `INSERT INTO integracao_tokens (usuario_id, token_hash)
+VALUES ($1, $2)
+ON CONFLICT (usuario_id) DO UPDATE
+SET token_hash = EXCLUDED.token_hash,
+    criado_em  = NOW(),
+    usado_em   = NULL`,
+    [u.id, hashChave(chave)],
+  );
+  revalidatePath("/gastos/cartoes");
+  return { chave };
+}
+
+export async function desligarIntegracao() {
+  const u = await exigirUsuario("pessoal");
+  await sql(`DELETE FROM integracao_tokens\nWHERE usuario_id = $1`, [u.id]);
+  revalidatePath("/gastos/cartoes");
+}

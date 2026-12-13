@@ -12,11 +12,11 @@ export type Origem = "pessoal" | "empresa";
 
 export const PARCELAS_CTE = `
 lancs AS (
-  SELECT 'pessoal' AS origem, id, data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas
+  SELECT 'pessoal' AS origem, id, data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas, automatico
   FROM gastos
   WHERE usuario_id = $1
   UNION ALL
-  SELECT 'empresa' AS origem, id, data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas
+  SELECT 'empresa' AS origem, id, data, descricao, categoria, valor, forma_pagamento, cartao_id, parcelas, FALSE AS automatico
   FROM suprimentos
   WHERE usuario_id = $1
 ),
@@ -29,6 +29,7 @@ parcelas AS (
          g.cartao_id,
          c.nome                                                       AS cartao,
          g.parcelas,
+         g.automatico,
          s.i + 1                                                      AS parcela,
          TO_CHAR(g.data, 'YYYY-MM-DD')                                AS data_compra,
          (g.data + MAKE_INTERVAL(months => s.i))::date                AS data_ref,
@@ -171,6 +172,7 @@ export type Lancamento = {
   cartao: string | null;
   parcelas: number;
   parcela: number;
+  automatico: boolean;
   data_compra: string;
   data_ref: string;
   valor: number;
@@ -197,6 +199,7 @@ SELECT origem,
        cartao,
        parcelas,
        parcela,
+       automatico,
        data_compra,
        TO_CHAR(data_ref, 'YYYY-MM-DD') AS data_ref,
        valor,

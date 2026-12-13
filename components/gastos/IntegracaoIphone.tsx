@@ -1,0 +1,126 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import Link from "next/link";
+import { gerarChaveIntegracao, desligarIntegracao } from "@/app/gastos/actions";
+
+type Recente = { id: number; data: string; descricao: string; valor: number; categoria: string; cartao: string | null };
+type Props = { ativa: boolean; criado: string | null; usado: string | null; recentes: Recente[]; url: string; cartoes: string[] };
+
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+function Copiar({ valor, rotulo }: { valor: string; rotulo: string }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <div className="copiar">
+      <span className="muted">{rotulo}</span>
+      <div className="copiar-linha">
+        <code>{valor}</code>
+        <button
+          type="button"
+          className="btn pequeno"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(valor);
+              setOk(true);
+              setTimeout(() => setOk(false), 1800);
+            } catch {
+              /* sem permissão: o texto continua selecionável */
+            }
+          }}
+        >
+          {ok ? "Copiado" : "Copiar"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function IntegracaoIphone({ ativa, criado, usado, recentes, url, cartoes }: Props) {
+  const [estado, gerar, gerando] = useActionState(gerarChaveIntegracao, {});
+  const chave = estado.chave;
+
+  return (
+    <section className="card integracao" id="iphone">
+      <div className="card-topo">
+        <h2>Lançar sozinho pelo iPhone</h2>
+        <span className={`tag ${ativa ? "ok" : "pend"}`}>{ativa ? "Ligado" : "Desligado"}</span>
+      </div>
+      <p className="muted mb">
+        Toda vez que tu pagar por aproximação com o iPhone (Apple Pay), o app Atalhos manda a compra para cá: valor, lugar e cartão. Entra como gasto marcado
+        com <span className="tag-auto">auto</span>, e tu ajusta a categoria ou as parcelas se precisar.
+      </p>
+
+      {chave ? (
+        <div className="chave-nova">
+          <p><b>Tua chave nova.</b> Ela aparece só agora: copia e cola no atalho (passo 5). Se perder, é só gerar outra.</p>
+          <Copiar rotulo="Chave" valor={chave} />
+          <Copiar rotulo="Endereço" valor={url} />
+        </div>
+      ) : (
+        <div className="acoes">
+          <form action={gerar}>
+            <button className="btn primario" disabled={gerando}>{gerando ? "Gerando..." : ativa ? "Gerar chave nova" : "Gerar minha chave"}</button>
+          </form>
+          {ativa && (
+            <form action={desligarIntegracao}>
+              <button className="btn perigo-leve">Desligar</button>
+            </form>
+          )}
+        </div>
+      )}
+      {ativa && !chave && (
+        <p className="muted pequeno-txt">
+          Chave criada em {criado}
+          {usado ? ` · última compra recebida em ${usado}` : " · nenhuma compra recebida ainda"}. Gerar outra invalida a anterior.
+        </p>
+      )}
+
+      <details className="passo-a-passo" open={!!chave || !ativa}>
+        <summary>Como configurar no iPhone (uns 3 minutos)</summary>
+        <ol>
+          <li>Abre o app <b>Atalhos</b> e vai na aba <b>Automação</b>. Toca em <b>+</b> (Nova Automação).</li>
+          <li>Escolhe <b>Transação</b>. Em <b>Cartões</b>, marca os cartões da Carteira que tu quer acompanhar. Deixa categorias e comerciantes em &quot;Qualquer&quot;.</li>
+          <li>Marca <b>Executar Imediatamente</b> (assim não pede confirmação) e toca em <b>Seguinte</b>. Escolhe <b>Nova Automação em Branco</b>.</li>
+          <li>Adiciona a ação <b>Obter Conteúdo do URL</b> e cola o endereço acima. Toca na setinha para abrir as opções: <b>Método</b> = POST.</li>
+          <li>Em <b>Cabeçalhos</b>, adiciona: chave <code>Authorization</code>, valor <code>Bearer </code> seguido da tua chave (com o espaço depois de Bearer).</li>
+          <li>
+            Em <b>Corpo da Solicitação</b> = JSON, adiciona três campos de texto e, em cada valor, toca e escolhe a variável <b>Entrada do Atalho</b>, depois o
+            detalhe certo:
+            <ul>
+              <li><code>valor</code> → Quantia</li>
+              <li><code>estabelecimento</code> → Comerciante</li>
+              <li><code>cartao</code> → Cartão ou Passe</li>
+            </ul>
+          </li>
+          <li>(Opcional) Adiciona <b>Mostrar Notificação</b> com o <b>Conteúdo do URL</b>, para ver &quot;Lançado R$ X em Y&quot; na hora.</li>
+          <li>Faz uma compra de teste e confere aqui embaixo.</li>
+        </ol>
+        <p className="muted">
+          O cartão é reconhecido pelo nome: o nome na Carteira precisa ter o nome que tu deu aqui
+          {cartoes.length ? <> ({cartoes.join(", ")})</> : null}. Se não bater com nenhum cartão de crédito cadastrado, entra como débito e o nome da Carteira
+          fica na observação. Os nomes das opções podem mudar um pouco conforme a versão do iOS.
+        </p>
+      </details>
+
+      {recentes.length > 0 && (
+        <>
+          <h3 className="mt">Últimas recebidas</h3>
+          <ul className="lista-simples">
+            {recentes.map((r) => (
+              <li key={r.id}>
+                <Link href={`/gastos/${r.id}`}>
+                  <span>
+                    <b>{r.descricao}</b>
+                    <small className="muted"> · {r.categoria} · {r.cartao ?? "débito"} · {r.data.split("-").reverse().join("/")}</small>
+                  </span>
+                  <span>{brl.format(r.valor)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}

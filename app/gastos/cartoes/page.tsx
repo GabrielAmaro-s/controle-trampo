@@ -7,12 +7,19 @@ import CartaoForm from "@/components/gastos/CartaoForm";
 import { cartoesComFatura } from "@/lib/gastos";
 import { mesCurto } from "@/lib/fatura";
 import { moeda, dataBR } from "@/lib/format";
+import { headers } from "next/headers";
+import IntegracaoIphone from "@/components/gastos/IntegracaoIphone";
+import { estadoIntegracao } from "@/lib/integracao";
 
 export const dynamic = "force-dynamic";
 
 export default async function Cartoes() {
   const u = await exigirUsuario();
   const cartoes = await cartoesComFatura(u.id, false);
+  const pessoal = usaPessoal(u.modulos);
+  const integ = pessoal ? await estadoIntegracao(u.id) : null;
+  const h = await headers();
+  const url = `https://${h.get("x-forwarded-host") ?? h.get("host")}/api/integracao/transacao`;
   return (
     <Shell ativo={usaPessoal(u.modulos) ? "gastos" : "suprimentos"}>
       <SubNav ativo="cartoes" modo={usaPessoal(u.modulos) ? "pessoal" : "empresa"} />
@@ -47,6 +54,8 @@ export default async function Cartoes() {
           ))}
         </section>
       )}
+
+      {integ && <IntegracaoIphone {...integ} url={url} cartoes={cartoes.filter((c) => c.ativo).map((c) => c.nome)} />}
 
       <section className="card">
         <h2>Adicionar cartão</h2>

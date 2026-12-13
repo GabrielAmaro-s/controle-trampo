@@ -334,6 +334,7 @@ export function ListaGastos({ itens, dataCompra = false, mostrarOrigem = false }
               <span>
                 <b>{l.descricao}</b>
                 {l.parcelas > 1 && <span className="tag-parc">{l.parcela}/{l.parcelas}</span>}
+                {l.automatico && <span className="tag-auto" title="Lançado automaticamente pelo iPhone">auto</span>}
                 {mostrarOrigem && l.origem === "empresa" && <span className="tag-empresa">Empresa</span>}
               </span>
               <small className="muted">
