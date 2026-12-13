@@ -49,7 +49,7 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
     <form action={acao} className="card form">
       {servico && <input type="hidden" name="id" value={servico.id} />}
 
-      <div className="grid2">
+      <div className="grid2 data-cliente">
         <label>
           Data
           <input type="date" name="data" defaultValue={servico?.data ?? hoje} required />
@@ -77,9 +77,9 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
           Qual peça
           <input name="peca" defaultValue={servico?.peca ?? ""} placeholder="Ex.: SSD 480GB Kingston" />
         </label>
-        <div className="grid3">
+        <div className="grid3 compacto">
           <label>
-            Custo (quanto paguei)
+            Custo <span className="muted so-desktop">(quanto paguei)</span>
             <input
               name="custo_peca"
               inputMode="decimal"
@@ -92,7 +92,7 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
             />
           </label>
           <label>
-            Acréscimo (%)
+            Acréscimo %
             <input
               name="acrescimo_pct"
               inputMode="decimal"
@@ -105,7 +105,7 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
             />
           </label>
           <label>
-            Valor da peça ao cliente
+            Ao cliente
             <input
               name="valor_peca"
               inputMode="decimal"
@@ -129,13 +129,13 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
         </p>
       </fieldset>
 
-      <div className="grid2">
+      <div className="grid2 compacto">
         <label>
-          Valor da mão de obra
+          Mão de obra
           <input name="valor_servico" inputMode="decimal" placeholder="0,00" value={servicoValor} onChange={(e) => setServicoValor(e.target.value)} />
         </label>
         <label>
-          Outros gastos <span className="muted">(deslocamento, material...)</span>
+          Outros gastos <span className="muted so-desktop">(deslocamento, material...)</span>
           <input name="outros_custos" inputMode="decimal" placeholder="0,00" value={outros} onChange={(e) => setOutros(e.target.value)} />
         </label>
       </div>

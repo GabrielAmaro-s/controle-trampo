@@ -93,7 +93,7 @@ export default function GastoForm({ gasto, hoje, cartoes, categoriasUsadas, desc
 
       {empresa ? (
         <>
-          <div className="grid2">
+          <div className="grid2 data-cliente">
             <label>
               O que foi comprado
               <input name="descricao" list="lista-desc-gastos" defaultValue={gasto?.descricao} placeholder="Ex.: Pasta térmica, chave Philips, pendrives" required autoComplete="off" autoFocus={!gasto} />
@@ -103,7 +103,7 @@ export default function GastoForm({ gasto, hoje, cartoes, categoriasUsadas, desc
               <input type="date" name="data" value={data} onChange={(e) => setData(e.target.value)} required />
             </label>
           </div>
-          <div className="grid3">
+          <div className="grid3 compacto">
             <label>
               Quantidade
               <input
@@ -154,7 +154,7 @@ export default function GastoForm({ gasto, hoje, cartoes, categoriasUsadas, desc
         </>
       ) : (
         <>
-          <div className="grid2">
+          <div className="grid2 compacto">
             <label>
               Valor
               <input name="valor" inputMode="decimal" placeholder="0,00" value={valor} onChange={(e) => setValor(e.target.value)} required autoFocus={!gasto} className="valor-grande" />

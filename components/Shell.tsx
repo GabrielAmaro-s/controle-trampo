@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { sair } from "@/app/actions";
 import { Marca } from "@/components/Logo";
+import BarraMobile from "@/components/BarraMobile";
+import { IcUsuario } from "@/components/Icones";
 import { usuarioAtual } from "@/lib/auth";
 import { usaPessoal, usaProfissional, inicioDe } from "@/lib/jwt";
 
@@ -49,20 +51,11 @@ export default async function Shell({ ativo, children }: { ativo: Aba; children:
               <button className="link-sair" title="Sair">Sair</button>
             </form>
           </div>
-          <Link href="/conta" className="conta-mobile" aria-label="Minha conta">Conta</Link>
+          <Link href="/conta" className="conta-mobile" aria-label="Minha conta"><IcUsuario tamanho={24} /></Link>
         </div>
       </header>
       <main className="conteudo">{children}</main>
-      <nav className="barra-mobile">
-        {pro && item("/", "inicio", "Início")}
-        {pro && item("/servicos", "servicos", "Serviços")}
-        {pro && item("/relatorios", "relatorios", "Relatórios")}
-        <Link href={novo.href} className={`mais ${ativo === "novo" ? "ativo" : ""}`} aria-label={novo.texto.slice(2)}>+</Link>
-        {pro && item("/suprimentos", "suprimentos", "Suprimentos")}
-        {pes && item("/gastos", "gastos", pro ? "Gastos" : "Painel")}
-        {pes && !pro && item("/gastos/lancamentos", "novo", "Lançamentos")}
-        {pes && !pro && item("/gastos/reserva", "novo", "Reserva")}
-      </nav>
+      <BarraMobile pes={pes} pro={pro} />
     </>
   );
 }

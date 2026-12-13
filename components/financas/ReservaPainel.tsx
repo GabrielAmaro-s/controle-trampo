@@ -267,10 +267,11 @@ function Evolucao({ serie }: { serie: { data: string; saldo: number; aportado: n
   }, [serie]);
 
   const estreito = W < 520;
-  const H = estreito ? 200 : 240, pl = estreito ? 60 : 72, pr = 12, pt = 12, pb = 26;
+  const H = estreito ? 200 : 240, pr = 12, pt = 12, pb = 26;
   const topo = Math.max(1, ...pts.map((p) => p.saldo));
   const base = Math.max(0, Math.min(...pts.map((p) => Math.min(p.saldo, p.aportado))) * 0.96);
   const max = topo + (topo - base) * 0.06;
+  const pl = Math.max(estreito ? 56 : 68, ("R$ " + Math.round(max).toLocaleString("pt-BR")).length * 7.2 + 14);
   const x = (i: number) => pl + (i / Math.max(1, pts.length - 1)) * (W - pl - pr);
   const y = (v: number) => pt + (1 - (v - base) / Math.max(1, max - base)) * (H - pt - pb);
   const linha = (k: "saldo" | "aportado") => pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join("");

@@ -375,8 +375,9 @@ function Acumulado({ atual, anterior, dias, ateDia, diasAnterior }: { atual: Lan
   const b = acumular(anterior, diasAnterior);
 
   const estreito = W < 520;
-  const H = estreito ? 200 : 240, pl = estreito ? 54 : 64, pr = 12, pt = 12, pb = 26;
   const max = Math.max(1, ...a, ...b) * 1.08;
+  const H = estreito ? 200 : 240, pr = 12, pt = 12, pb = 26;
+  const pl = Math.max(estreito ? 48 : 60, brl0.format(max).length * 7.2 + 14);
   const x = (d: number) => pl + ((d - 1) / Math.max(1, dias - 1)) * (W - pl - pr);
   const y = (v: number) => pt + (1 - v / max) * (H - pt - pb);
   const linha = (s: number[]) => s.map((v, i) => `${i ? "L" : "M"}${x(i + 1).toFixed(1)},${y(v).toFixed(1)}`).join("");
