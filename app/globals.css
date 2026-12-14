@@ -35,7 +35,8 @@ h2 { font-size: 1rem; margin: 0 0 12px; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* topo */
-.topo { background: var(--escuro); color: #fff; position: sticky; top: 0; z-index: 10; }
+.topo { background: var(--escuro); color: #fff; position: sticky; top: 0; z-index: 10; padding-top: env(safe-area-inset-top); }
+.auth { padding-top: calc(16px + env(safe-area-inset-top)) !important; }
 .topo-in { max-width: 1120px; margin: 0 auto; padding: 0 20px; height: 58px; display: flex; align-items: center; gap: 28px; }
 .marca { font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .marca:hover { color: #fff; }
