@@ -218,6 +218,24 @@ CREATE TABLE IF NOT EXISTS limites_categoria (
   categoria   TEXT NOT NULL,
   valor       NUMERIC(12,2) NOT NULL CHECK (valor > 0),
   PRIMARY KEY (usuario_id, categoria)
+CREATE TABLE IF NOT EXISTS app_config (
+  chave  TEXT PRIMARY KEY,
+  valor  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS push_inscricoes (
+  id          SERIAL PRIMARY KEY,
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  endpoint    TEXT NOT NULL UNIQUE,
+  p256dh      TEXT NOT NULL,
+  auth        TEXT NOT NULL,
+  aparelho    TEXT,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS notificacoes_enviadas (
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  chave       TEXT NOT NULL,
+  enviado_em  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (usuario_id, chave)
 );
 ALTER TABLE gastos ADD COLUMN IF NOT EXISTS automatico BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS integracao_tokens (
