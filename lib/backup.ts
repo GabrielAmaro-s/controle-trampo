@@ -12,12 +12,12 @@ const ABAS: { nome: string; modulo: "pessoal" | "profissional" | null; sql: stri
   {
     nome: "Serviços",
     modulo: "profissional",
-    sql: `SELECT data, cliente, equipamento, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos,
+    sql: `SELECT data, cliente, telefone, equipamento, status, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos,
        valor_peca + valor_servico AS total, valor_peca + valor_servico - custo_peca - outros_custos AS lucro, pago, recibo_numero, observacao
 FROM servicos
 WHERE usuario_id = $1
 ORDER BY data, id`,
-    colunas: [t("Data", "data", "data"), t("Cliente", "cliente", "texto", 24), t("Equipamento", "equipamento", "texto", 22), t("Serviço", "descricao", "texto", 32), t("Peça", "peca", "texto", 22), t("Custo da peça", "custo_peca", "moeda"), t("Acréscimo %", "acrescimo_pct", "pct"), t("Peça ao cliente", "valor_peca", "moeda"), t("Mão de obra", "valor_servico", "moeda"), t("Outros gastos", "outros_custos", "moeda"), t("Total", "total", "moeda"), t("Lucro", "lucro", "moeda"), t("Pago", "pago", "simnao"), t("Recibo Nº", "recibo_numero", "num"), t("Observação", "observacao", "texto", 30)],
+    colunas: [t("Data", "data", "data"), t("Cliente", "cliente", "texto", 24), t("WhatsApp", "telefone", "texto", 16), t("Equipamento", "equipamento", "texto", 22), t("Situação", "status", "texto", 12), t("Serviço", "descricao", "texto", 32), t("Peça", "peca", "texto", 22), t("Custo da peça", "custo_peca", "moeda"), t("Acréscimo %", "acrescimo_pct", "pct"), t("Peça ao cliente", "valor_peca", "moeda"), t("Mão de obra", "valor_servico", "moeda"), t("Outros gastos", "outros_custos", "moeda"), t("Total", "total", "moeda"), t("Lucro", "lucro", "moeda"), t("Pago", "pago", "simnao"), t("Recibo Nº", "recibo_numero", "num"), t("Observação", "observacao", "texto", 30)],
   },
   {
     nome: "Suprimentos",
@@ -58,6 +58,44 @@ FROM reserva_movimentos
 WHERE usuario_id = $1
 ORDER BY data, id`,
     colunas: [t("Data", "data", "data"), t("Tipo", "tipo"), t("Valor", "valor", "moeda"), t("Observação", "observacao", "texto", 30)],
+  },
+  {
+    nome: "Orçamentos",
+    modulo: "profissional",
+    sql: `SELECT numero, data, cliente, equipamento, descricao, peca, custo_peca, valor_peca, valor_servico, valor_peca + valor_servico AS total, validade_dias, situacao, servico_id, observacao
+FROM orcamentos
+WHERE usuario_id = $1
+ORDER BY numero`,
+    colunas: [t("Nº", "numero", "num"), t("Data", "data", "data"), t("Cliente", "cliente", "texto", 24), t("Equipamento", "equipamento", "texto", 22), t("Serviço", "descricao", "texto", 30), t("Peça", "peca", "texto", 20), t("Custo da peça", "custo_peca", "moeda"), t("Peça ao cliente", "valor_peca", "moeda"), t("Mão de obra", "valor_servico", "moeda"), t("Total", "total", "moeda"), t("Validade (dias)", "validade_dias", "num"), t("Situação", "situacao"), t("Virou o serviço Nº", "servico_id", "num"), t("Observação", "observacao", "texto", 30)],
+  },
+  {
+    nome: "Estoque",
+    modulo: "profissional",
+    sql: `SELECT nome, quantidade, custo_medio, quantidade * custo_medio AS valor, minimo, ativo
+FROM estoque_itens
+WHERE usuario_id = $1
+ORDER BY nome`,
+    colunas: [t("Peça", "nome", "texto", 28), t("Quantidade", "quantidade", "num"), t("Custo médio", "custo_medio", "moeda"), t("Valor em estoque", "valor", "moeda"), t("Avisar com", "minimo", "num"), t("Ativa", "ativo", "simnao")],
+  },
+  {
+    nome: "Contas fixas",
+    modulo: "pessoal",
+    sql: `SELECT f.descricao, f.categoria, f.valor, f.dia, f.forma, c.nome AS cartao, f.automatico, f.ativo
+FROM contas_fixas AS f
+LEFT JOIN cartoes AS c
+       ON c.id = f.cartao_id
+WHERE f.usuario_id = $1
+ORDER BY f.dia`,
+    colunas: [t("Conta", "descricao", "texto", 24), t("Categoria", "categoria", "texto", 18), t("Valor", "valor", "moeda"), t("Vence dia", "dia", "num"), t("Pagamento", "forma"), t("Cartão", "cartao"), t("Lança sozinha", "automatico", "simnao"), t("Ativa", "ativo", "simnao")],
+  },
+  {
+    nome: "Limites",
+    modulo: "pessoal",
+    sql: `SELECT categoria, valor
+FROM limites_categoria
+WHERE usuario_id = $1
+ORDER BY categoria`,
+    colunas: [t("Categoria", "categoria", "texto", 20), t("Limite por mês", "valor", "moeda")],
   },
   {
     nome: "Cartões",

@@ -76,8 +76,8 @@ export async function aprovarOrcamento(form: FormData) {
   if (!o) return;
   if (o.servico_id) redirect(`/servicos/${o.servico_id}`);
   const [s] = await sql<{ id: number }>(
-    `INSERT INTO servicos (usuario_id, data, cliente, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos, pago, observacao, equipamento)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0, FALSE, $10, $11)
+    `INSERT INTO servicos (usuario_id, data, cliente, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos, pago, observacao, equipamento, status, status_em)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0, FALSE, $10, $11, 'analise', NOW())
 RETURNING id`,
     [u.id, hoje(), o.cliente, o.descricao, o.peca, o.custo_peca, o.acrescimo_pct, o.valor_peca, o.valor_servico, `Orçamento Nº ${String(o.numero).padStart(4, "0")}${o.observacao ? ` · ${o.observacao}` : ""}`, o.equipamento],
   );

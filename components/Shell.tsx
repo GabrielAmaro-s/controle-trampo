@@ -41,14 +41,14 @@ export default async function Shell({ ativo, children }: { ativo: Aba; children:
             {pro && item("/relatorios", "relatorios", "Relatórios")}
             {pro && item("/suprimentos", "suprimentos", "Suprimentos")}
             {pro && item("/estoque", "estoque", "Estoque")}
-            {pes && item("/gastos", "gastos", pro ? "Gastos pessoais" : "Painel")}
+            {pes && item("/gastos", "gastos", pro ? "Finanças" : "Painel")}
           </nav>
           <div className="topo-dir">
             <Link href={novo.href} className="btn primario pequeno">
               {novo.texto}
             </Link>
             <Link href="/conta" className={`link-conta ${ativo === "conta" ? "ativo" : ""}`} title={u?.email}>
-              Minha conta
+              Conta
             </Link>
             <form action={sair}>
               <button className="link-sair" title="Sair">Sair</button>

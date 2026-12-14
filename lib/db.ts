@@ -218,6 +218,7 @@ CREATE TABLE IF NOT EXISTS limites_categoria (
   categoria   TEXT NOT NULL,
   valor       NUMERIC(12,2) NOT NULL CHECK (valor > 0),
   PRIMARY KEY (usuario_id, categoria)
+);
 CREATE TABLE IF NOT EXISTS app_config (
   chave  TEXT PRIMARY KEY,
   valor  TEXT NOT NULL

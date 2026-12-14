@@ -72,7 +72,7 @@ export default function AtivarNotificacoes() {
     <section className="card notificacoes" id="notificacoes">
       <h2>Notificações</h2>
       <p className="muted">
-        Avisos no celular: fatura que fecha amanhã, fatura vencendo (2 dias antes e no dia), resumo dos gastos no domingo e, para o trabalho, serviços a receber há mais de 15 dias (segunda-feira).
+        Avisos no celular: fatura que fecha amanhã, fatura vencendo (2 dias antes e no dia), conta fixa para confirmar vencendo amanhã, limite de categoria chegando em 80% ou estourado, resumo dos gastos no domingo e, para o trabalho, serviços a receber há mais de 15 dias (segunda-feira).
       </p>
       {estado === "instalar" && (
         <p className="aviso">

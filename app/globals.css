@@ -37,16 +37,17 @@ h2 { font-size: 1rem; margin: 0 0 12px; }
 /* topo */
 .topo { background: var(--escuro); color: #fff; position: sticky; top: 0; z-index: 10; padding-top: env(safe-area-inset-top); }
 .auth { padding-top: calc(16px + env(safe-area-inset-top)) !important; }
-.topo-in { max-width: 1120px; margin: 0 auto; padding: 0 20px; height: 58px; display: flex; align-items: center; gap: 28px; }
+.topo-in { max-width: 1240px; margin: 0 auto; padding: 0 20px; height: 58px; display: flex; align-items: center; gap: 20px; }
 .marca { font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .marca:hover { color: #fff; }
 .logo { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--pri); color: #fff; font-size: 17px; }
 .logo.grande { width: 48px; height: 48px; font-size: 26px; border-radius: 12px; margin: 0 auto 8px; }
-.topo nav { display: flex; gap: 4px; }
-.topo nav a { padding: 8px 12px; border-radius: 8px; color: #cbd5e1; }
+.topo nav { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.topo nav::-webkit-scrollbar { display: none; }
+.topo nav a { padding: 8px 11px; border-radius: 8px; color: #cbd5e1; white-space: nowrap; font-size: 14.5px; }
 .topo nav a:hover { color: #fff; background: #1e293b; }
 .topo nav a.ativo { color: #fff; background: #1e293b; }
-.topo-dir { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.topo-dir { margin-left: auto; display: flex; align-items: center; gap: 14px; flex: none; }
 .link-sair { background: none; border: 0; color: #94a3b8; cursor: pointer; font: inherit; }
 .link-sair:hover { color: #fff; }
 
@@ -691,6 +692,7 @@ body { overflow-x: clip; }
   .cobrar-pix { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .pix-qr { width: 220px; }
   .pix-info .btn { width: 100%; }
+}
 /* ===== Orçamentos (feat/orcamentos) ===== */
 .lista-orc { list-style: none; margin: 0; padding: 0; }
 .lista-orc li + li { border-top: 1px solid #f1f5f9; }
@@ -854,3 +856,27 @@ html.escuro a.sublinhado, html.escuro .link-recibo { color: var(--pri-esc); }
 .tema-opcoes button { padding: 12px 8px; border-radius: 12px; border: 1px solid var(--borda); background: var(--card); color: var(--tx); font: inherit; cursor: pointer; display: grid; gap: 4px; justify-items: center; }
 .tema-opcoes button.ativo { border-color: var(--pri); box-shadow: 0 0 0 2px var(--pri-claro); font-weight: 650; }
 .tema-opcoes span { font-size: 22px; }
+
+/* ===== Modo escuro nas telas novas (branch combinada) ===== */
+html.escuro .etapa-tag, html.escuro .etapa-entregue { background: #1c2638; color: #cbd5e1; }
+html.escuro .etapa-recebido { background: #1e1b4b; color: #c7d2fe; }
+html.escuro .etapa-analise { background: #3d2c07; color: #fcd34d; }
+html.escuro .etapa-aguardando { background: #431407; color: #fdba74; }
+html.escuro .etapa-pronto { background: #063d2e; color: #6ee7b7; }
+html.escuro .painel-status .bolinha { background: var(--card); border-color: #3b4a63; }
+html.escuro .painel-status li.feita .bolinha { background: var(--pri); border-color: var(--pri); }
+html.escuro .painel-status .etapas button:hover:not(:disabled) { background: #16213a; }
+html.escuro .orc-pendente { background: #3d2c07; color: #fcd34d; }
+html.escuro .orc-aprovado { background: #063d2e; color: #6ee7b7; }
+html.escuro .orc-recusado { background: #3f1515; color: #fca5a5; }
+html.escuro .orc-vencido { background: #1c2638; color: #cbd5e1; }
+html.escuro .lc-avatar, html.escuro .lf-dia { background: #0f3532; color: var(--pri-esc); }
+html.escuro .lista-clientes a:hover { background: #16213a; }
+html.escuro .lista-clientes li + li, html.escuro .lista-orc li + li, html.escuro .lista-estoque li + li, html.escuro .lista-mov li + li,
+html.escuro .contas-mes li + li, html.escuro .lista-fixas li + li, html.escuro .lista-limites li + li, html.escuro .lista-import li + li { border-color: #1c2638; }
+html.escuro .lm-barra { background: #1c2638; }
+html.escuro .pix-qr { background: #fff; } /* QR precisa de fundo claro para ser lido */
+html.escuro .btn-whats { background: #25d366; border-color: #25d366; color: #073b1d; }
+@media (min-width: 641px) and (max-width: 1180px) {
+  .topo nav { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); padding-right: 24px; }
+}

@@ -29,6 +29,19 @@ export async function avisosDoDia(uid: number, modulos: Modulos, h = hoje()): Pr
           chave: `vence:${c.id}:${anterior}:${faltaVencer}`,
         });
     }
+    // contas fixas que vencem amanhã e precisam de confirmação (as automáticas se lançam sozinhas)
+    const { situacaoContas } = await import("@/lib/contas-fixas");
+    for (const p of await situacaoContas(uid))
+      if (!p.lancada && !p.conta.automatico && diffDias(h, p.vencimento) === 1)
+        out.push({ titulo: `${p.conta.descricao} vence amanhã`, corpo: `Valor de referência: ${moeda(p.conta.valor)}. Depois de pagar, toca em "Paguei" no painel.`, url: "/gastos", chave: `conta:${p.conta.id}:${p.mes}` });
+
+    // limite estourado ou acima de 80% (um aviso de cada por categoria no mês)
+    const { usoDosLimites } = await import("@/lib/limites");
+    for (const l of await usoDosLimites(uid, h.slice(0, 7), h)) {
+      if (l.pct >= 100) out.push({ titulo: `Limite de ${l.categoria} estourado`, corpo: `Gasto do mês: ${moeda(l.gasto)} de ${moeda(l.limite)}.`, url: "/gastos", chave: `limite100:${l.categoria}:${h.slice(0, 7)}` });
+      else if (l.pct >= 80) out.push({ titulo: `${l.categoria}: ${Math.floor(l.pct)}% do limite`, corpo: `Sobram ${moeda(l.limite - l.gasto)} até o fim do mês.`, url: "/gastos", chave: `limite80:${l.categoria}:${h.slice(0, 7)}` });
+    }
+
     if (diaSemana === 0) {
       const de = addDias(h, -6);
       const [s] = await sql<{ total: number; qtd: number }>(
