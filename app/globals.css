@@ -606,3 +606,19 @@ body { overflow-x: clip; }
 }
 @keyframes subir { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== Limites por categoria (feat/limites-categoria) ===== */
+.limites-mes ul, .lista-limites { list-style: none; margin: 0; padding: 0; }
+.limites-mes li { padding: 8px 0; display: grid; gap: 5px; }
+.lm-linha { display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; }
+.lm-barra { height: 10px; border-radius: 99px; background: #eef2f7; overflow: hidden; }
+.lm-barra span { display: block; height: 100%; border-radius: 99px; background: var(--pri); }
+.lm-barra.perto span { background: #f59e0b; }
+.lm-barra.estourou span { background: var(--neg); }
+.lm-alerta { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.lm-alerta.atencao { color: var(--amar); }
+.lm-prev { color: var(--amar); }
+.lista-limites li + li { border-top: 1px solid #f1f5f9; }
+.lista-limites label { display: grid; grid-template-columns: 1fr 130px; gap: 10px; align-items: center; padding: 8px 0; }
+.lista-limites label > span { display: grid; gap: 1px; }
+.lista-limites input { text-align: right; }

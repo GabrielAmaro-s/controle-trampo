@@ -148,6 +148,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS config_usuario_chave_idx ON config (usuario_id
 ALTER TABLE servicos ADD COLUMN IF NOT EXISTS equipamento TEXT;
 ALTER TABLE servicos ADD COLUMN IF NOT EXISTS recibo_numero INT;
 CREATE UNIQUE INDEX IF NOT EXISTS servicos_recibo_idx ON servicos (usuario_id, recibo_numero) WHERE recibo_numero IS NOT NULL;
+CREATE TABLE IF NOT EXISTS limites_categoria (
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  categoria   TEXT NOT NULL,
+  valor       NUMERIC(12,2) NOT NULL CHECK (valor > 0),
+  PRIMARY KEY (usuario_id, categoria)
+);
 ALTER TABLE gastos ADD COLUMN IF NOT EXISTS automatico BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS integracao_tokens (
   usuario_id  INT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
