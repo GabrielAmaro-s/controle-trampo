@@ -606,3 +606,25 @@ body { overflow-x: clip; }
 }
 @keyframes subir { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== Orçamentos (feat/orcamentos) ===== */
+.lista-orc { list-style: none; margin: 0; padding: 0; }
+.lista-orc li + li { border-top: 1px solid #f1f5f9; }
+.lista-orc a { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 11px 4px; color: inherit; }
+.lo-num { font-size: 12px; font-weight: 700; color: var(--muted); }
+.lo-info { display: grid; gap: 2px; min-width: 0; }
+.lo-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lo-valor { display: grid; justify-items: end; gap: 3px; }
+.orc-sit { display: inline-block; font-size: 11.5px; font-weight: 600; border-radius: 99px; padding: 2px 9px; }
+.orc-pendente { background: #fef3c7; color: #92400e; }
+.orc-aprovado { background: #d1fae5; color: #065f46; }
+.orc-recusado { background: #fee2e2; color: #991b1b; }
+.orc-vencido { background: #f1f5f9; color: #475569; }
+.orc-decisao { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.orc-decisao p { margin: 0; flex: 1 1 260px; }
+.excluir-orc { text-align: center; }
+@media (max-width: 640px) {
+  .lista-orc a { grid-template-columns: 1fr auto; }
+  .lo-num { display: none; }
+  .orc-decisao .acoes { width: 100%; }
+}
