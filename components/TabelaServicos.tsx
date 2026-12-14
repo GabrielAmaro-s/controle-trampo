@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { etapa } from "@/lib/status";
 import type { Servico } from "@/lib/db";
 import { moeda, dataBR } from "@/lib/format";
 import { alternarPago } from "@/app/actions";
@@ -27,6 +28,7 @@ export default function TabelaServicos({ servicos }: { servicos: Servico[] }) {
               <td data-l="Serviço">
                 <Link href={`/servicos/${s.id}`} className="desc">{s.descricao}</Link>
                 {s.peca && <small className="muted"> · {s.peca}</small>}
+                {s.status && s.status !== "entregue" && <span className={`etapa-tag etapa-${s.status}`}>{etapa(s.status).curto}</span>}
               </td>
               <td data-l="Custo" className="num muted">{moeda(s.custo_total)}</td>
               <td data-l="Cobrado" className="num">{moeda(s.total)}</td>

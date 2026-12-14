@@ -606,3 +606,55 @@ body { overflow-x: clip; }
 }
 @keyframes subir { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== Situação do serviço (feat/status-servico) ===== */
+.etapa-tag { display: inline-block; font-size: 11.5px; font-weight: 600; border-radius: 99px; padding: 2px 9px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; background: #f1f5f9; color: #475569; }
+.etapa-recebido { background: #e0e7ff; color: #3730a3; }
+.etapa-analise { background: #fef3c7; color: #92400e; }
+.etapa-aguardando { background: #ffedd5; color: #9a3412; }
+.etapa-pronto { background: #d1fae5; color: #065f46; }
+.etapa-entregue { background: #f1f5f9; color: #475569; }
+.campo-etapa select { max-width: 280px; }
+.painel-status .etapas { list-style: none; margin: 6px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+.painel-status .etapas::before { content: ""; position: absolute; top: 17px; left: 10%; right: 10%; height: 2px; background: var(--borda); }
+.painel-status .etapas li { position: relative; }
+.painel-status .etapas button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 2px; background: none; border: 0; font: inherit; font-size: 12.5px; color: var(--muted, #64748b); cursor: pointer; border-radius: 10px; min-height: 64px; }
+.painel-status .etapas button:hover:not(:disabled) { background: #f8fafc; }
+.painel-status .etapas button:disabled { cursor: default; }
+.painel-status .bolinha, .linha-tempo .bolinha { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #cbd5e1; background: #fff; position: relative; z-index: 1; flex: none; }
+.painel-status li.feita .bolinha, .linha-tempo li.feita .bolinha { background: var(--pri); border-color: var(--pri); }
+.painel-status li.atual .bolinha, .linha-tempo li.atual .bolinha { border-color: var(--pri); box-shadow: 0 0 0 4px var(--pri-claro); background: #fff; }
+.painel-status li.atual button { color: var(--pri-esc); font-weight: 650; }
+.acompanhar { border-top: 1px solid var(--borda); margin-top: 10px; padding-top: 12px; display: grid; gap: 8px; }
+.acompanhar p { margin: 0; }
+.acompanhar > *, .acompanhar .copiar-linha { min-width: 0; }
+.acompanhar-gerar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.link-mini { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 13px; color: var(--muted, #64748b); text-decoration: underline; cursor: pointer; }
+.bancada-etapas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.bancada-item { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; color: inherit; }
+.bancada-item strong { font-size: 1.4rem; }
+.bancada-item span { font-size: 12.5px; }
+.bancada-item.vazio { opacity: .45; }
+
+/* página pública de acompanhamento */
+.publico { min-height: 100vh; background: var(--escuro); display: grid; place-items: center; padding: calc(20px + env(safe-area-inset-top)) 14px 24px; gap: 12px; align-content: center; }
+.publico-card { background: #fff; border-radius: 20px; padding: 22px 20px; width: 100%; max-width: 440px; display: grid; gap: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.publico-topo h1 { margin: 0 0 4px; font-size: 1.3rem; }
+.publico-topo p { margin: 0; }
+.publico-servico { display: grid; gap: 2px; background: var(--bg); border-radius: 12px; padding: 12px 14px; }
+.linha-tempo { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.linha-tempo li { display: flex; gap: 12px; align-items: flex-start; position: relative; padding-bottom: 16px; color: #94a3b8; }
+.linha-tempo li:not(:last-child)::after { content: ""; position: absolute; left: 8px; top: 20px; bottom: 0; width: 2px; background: var(--borda); }
+.linha-tempo li.feita:not(:last-child)::after { background: var(--pri); }
+.linha-tempo li.feita, .linha-tempo li.atual { color: var(--tx); }
+.linha-tempo li div { display: grid; gap: 2px; }
+.linha-tempo small { color: var(--pri-esc); }
+.publico-valor { display: grid; gap: 2px; text-align: center; padding: 12px; border-radius: 12px; background: var(--pri-claro); }
+.publico-valor strong { font-size: 1.6rem; }
+.publico-garantia { margin: 0; text-align: center; }
+.publico-zap { width: 100%; text-align: center; }
+.publico-rodape { color: #94a3b8 !important; font-size: 12.5px; }
+@media (max-width: 640px) {
+  .painel-status .etapas button { font-size: 11.5px; }
+  .bancada-etapas { grid-template-columns: repeat(2, 1fr); }
+}

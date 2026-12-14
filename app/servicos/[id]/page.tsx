@@ -7,6 +7,8 @@ import { exigirUsuario } from "@/lib/auth";
 import { sql, SELECT_SERVICO, type Servico } from "@/lib/db";
 import { sugestoes } from "@/lib/sugestoes";
 import { hoje } from "@/lib/format";
+import { headers } from "next/headers";
+import PainelStatus from "@/components/PainelStatus";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +24,8 @@ export default async function Editar({ params, searchParams }: { params: Promise
   ]);
   if (!servico) notFound();
   const pdf = `/api/recibo/${servico.id}`;
+  const h = await headers();
+  const origem = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   return (
     <Shell ativo="servicos">
       {recibo && (
@@ -45,7 +49,8 @@ export default async function Editar({ params, searchParams }: { params: Promise
           Antes do primeiro recibo, preenche teu nome, CPF/CNPJ e telefone em <Link href="/conta#recibo" className="sublinhado">Minha conta → Dados do recibo</Link>.
         </p>
       )}
-      <ServicoForm servico={servico} hoje={hoje()} {...s} />
+      <PainelStatus id={servico.id} status={servico.status} acompanhamento={servico.acompanhamento} origem={origem} cliente={servico.cliente} equipamento={servico.equipamento} />
+      <ServicoForm key={servico.status} servico={servico} hoje={hoje()} {...s} />
     </Shell>
   );
 }

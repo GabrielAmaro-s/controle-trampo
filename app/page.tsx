@@ -8,6 +8,7 @@ import { sql, SELECT_SERVICO, type Servico } from "@/lib/db";
 import { totais, serie, resolverPeriodo, periodoAnterior } from "@/lib/relatorio";
 import { moeda, porcento } from "@/lib/format";
 import { despesasEmpresa } from "@/lib/gastos";
+import { ETAPAS } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function Inicio() {
   const semana = resolverPeriodo({ periodo: "semana" });
   const ant = periodoAnterior(mes);
 
-  const [dm, da, tm, ta, ts, s, ultimos, pendentes] = await Promise.all([
+  const [dm, da, tm, ta, ts, s, ultimos, pendentes, bancada] = await Promise.all([
     despesasEmpresa(u.id, mes.de, mes.ate),
     despesasEmpresa(u.id, ant.de, ant.ate),
     totais(u.id, mes.de, mes.ate),
@@ -26,7 +27,18 @@ export default async function Inicio() {
     serie(u.id, mes.de, mes.ate),
     sql<Servico>(`${SELECT_SERVICO}\nORDER BY data DESC, id DESC\nLIMIT 8`, [u.id]),
     sql<Servico>(`${SELECT_SERVICO}\n  AND NOT pago\nORDER BY data`, [u.id]),
+    sql<{ status: string; qtd: number }>(
+      `SELECT status,
+       COUNT(*)::int AS qtd
+FROM servicos
+WHERE usuario_id = $1
+  AND status <> 'entregue'
+GROUP BY status`,
+      [u.id],
+    ),
   ]);
+  const naBancada = ETAPAS.filter((e) => e.id !== "entregue").map((e) => ({ ...e, qtd: bancada.find((b) => b.status === e.id)?.qtd ?? 0 }));
+  const totalBancada = naBancada.reduce((a, e) => a + e.qtd, 0);
   const real = tm.lucro - dm;
   const realAnt = ta.lucro - da;
   const margem = tm.faturamento ? (real / tm.faturamento) * 100 : 0;
@@ -41,6 +53,23 @@ export default async function Inicio() {
         </div>
         <Link href="/servicos/novo" className="btn primario">+ Novo serviço</Link>
       </div>
+
+      {totalBancada > 0 && (
+        <section className="card bancada">
+          <div className="card-topo">
+            <h2>Na bancada</h2>
+            <Link href="/servicos?etapa=abertos" className="muted">Ver todos →</Link>
+          </div>
+          <div className="bancada-etapas">
+            {naBancada.map((e) => (
+              <Link key={e.id} href={`/servicos?etapa=${e.id}`} className={`bancada-item etapa-${e.id} ${e.qtd ? "" : "vazio"}`}>
+                <strong>{e.qtd}</strong>
+                <span>{e.nome}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="cards">
         <div className="kpi">

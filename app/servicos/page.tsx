@@ -4,10 +4,11 @@ import TabelaServicos from "@/components/TabelaServicos";
 import { exigirUsuario } from "@/lib/auth";
 import { sql, SELECT_SERVICO, type Servico } from "@/lib/db";
 import { moeda } from "@/lib/format";
+import { ETAPAS, etapaValida } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 
-type SP = Promise<{ q?: string; status?: string; de?: string; ate?: string; ok?: string }>;
+type SP = Promise<{ q?: string; status?: string; etapa?: string; de?: string; ate?: string; ok?: string }>;
 
 export default async function Servicos({ searchParams }: { searchParams: SP }) {
   const u = await exigirUsuario("profissional");
@@ -21,6 +22,8 @@ export default async function Servicos({ searchParams }: { searchParams: SP }) {
   if (sp.status === "pendente") filtros.push("NOT pago");
   if (sp.status === "pago") filtros.push("pago");
   if (sp.status === "prejuizo") filtros.push("valor_peca + valor_servico - custo_peca - outros_custos < 0");
+  if (sp.etapa === "abertos") filtros.push("status <> 'entregue'");
+  else if (etapaValida(sp.etapa)) { params.push(sp.etapa); filtros.push(`status = $${params.length}`); }
   if (sp.de) { params.push(sp.de); filtros.push(`data >= $${params.length}`); }
   if (sp.ate) { params.push(sp.ate); filtros.push(`data <= $${params.length}`); }
 
@@ -44,6 +47,13 @@ export default async function Servicos({ searchParams }: { searchParams: SP }) {
           <option value="pago">Pagos</option>
           <option value="pendente">A receber</option>
           <option value="prejuizo">Com prejuízo</option>
+        </select>
+        <select name="etapa" defaultValue={sp.etapa ?? ""} aria-label="Situação">
+          <option value="">Qualquer situação</option>
+          <option value="abertos">Na bancada (não entregues)</option>
+          {ETAPAS.map((e) => (
+            <option key={e.id} value={e.id}>{e.nome}</option>
+          ))}
         </select>
         <input type="date" name="de" defaultValue={sp.de} aria-label="De" />
         <input type="date" name="ate" defaultValue={sp.ate} aria-label="Até" />
