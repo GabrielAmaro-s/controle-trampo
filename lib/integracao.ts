@@ -52,6 +52,9 @@ const PALAVRAS: [string, RegExp][] = [
   ["Educação", /\b(livraria|saraiva|curso|udemy|alura|escola|faculdade|universidade|papelaria)\b/],
 ];
 
+/** Categoria só pelas palavras-chave (sem consultar o histórico). */
+export const categoriaPorPalavras = (descricao: string) => PALAVRAS.find(([, re]) => re.test(semAcento(descricao)))?.[0] ?? "Outros";
+
 /** Categoria: primeiro o que tu já usou para esse lugar, depois palavras-chave. */
 export async function categoriaPara(uid: number, descricao: string): Promise<string> {
   const [antes] = await sql<{ categoria: string }>(
