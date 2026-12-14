@@ -148,13 +148,14 @@ FROM integracao_tokens
 WHERE usuario_id = $1`,
     [uid],
   );
-  const recentes = await sql<{ id: number; data: string; descricao: string; valor: number; categoria: string; cartao: string | null }>(
+  const recentes = await sql<{ id: number; data: string; descricao: string; valor: number; categoria: string; cartao: string | null; forma: string }>(
     `SELECT g.id,
        TO_CHAR(g.data, 'YYYY-MM-DD') AS data,
        g.descricao,
        g.valor::float8               AS valor,
        g.categoria,
-       c.nome                        AS cartao
+       c.nome                        AS cartao,
+       g.forma_pagamento             AS forma
 FROM gastos AS g
 LEFT JOIN cartoes AS c
        ON c.id = g.cartao_id
@@ -165,4 +166,25 @@ LIMIT 5`,
     [uid],
   );
   return { ativa: !!t, criado: t?.criado ?? null, usado: t?.usado ?? null, recentes };
+}
+
+/** Cartão ativo mais usado nos últimos 90 dias (ou o primeiro cadastrado). */
+export async function cartaoMaisUsado(uid: number) {
+  const [c] = await sql<{ id: number; nome: string }>(
+    `SELECT c.id,
+       c.nome
+FROM cartoes AS c
+LEFT JOIN gastos AS g
+       ON g.cartao_id = c.id
+      AND g.data > CURRENT_DATE - 90
+WHERE c.usuario_id = $1
+  AND c.ativo
+GROUP BY c.id,
+         c.nome
+ORDER BY COUNT(g.id) DESC,
+         c.id
+LIMIT 1`,
+    [uid],
+  );
+  return c ?? null;
 }
