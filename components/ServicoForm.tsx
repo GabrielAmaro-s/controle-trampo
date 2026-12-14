@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useMemo, useRef, useState } from "react";
 import { salvarServico } from "@/app/actions";
 import type { Servico } from "@/lib/db";
 
@@ -22,9 +22,11 @@ type Props = {
   clientes: string[];
   descricoes: string[];
   acrescimoPadrao: number;
+  estoque?: { id: number; nome: string; quantidade: number; custo_medio: number }[];
 };
 
-export default function ServicoForm({ servico, hoje, clientes, descricoes, acrescimoPadrao }: Props) {
+export default function ServicoForm({ servico, hoje, clientes, descricoes, acrescimoPadrao, estoque = [] }: Props) {
+  const pecaRef = useRef<HTMLInputElement>(null);
   const [estado, acao, enviando] = useActionState(salvarServico, {});
   const [custo, setCusto] = useState(servico ? fmt(servico.custo_peca) : "");
   const [pct, setPct] = useState(servico ? fmtPct(servico.acrescimo_pct) : fmtPct(acrescimoPadrao));
@@ -73,9 +75,33 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
 
       <fieldset>
         <legend>Peça (opcional)</legend>
+        {!servico && estoque.length > 0 && (
+          <label>
+            Do estoque <span className="muted">(dá baixa de 1 unidade ao salvar)</span>
+            <select
+              name="estoque_item"
+              defaultValue=""
+              onChange={(e) => {
+                const it = estoque.find((i) => i.id === Number(e.target.value));
+                if (!it) return;
+                if (pecaRef.current) pecaRef.current.value = it.nome;
+                const c = fmt(it.custo_medio);
+                setCusto(c);
+                atualizarPeloCusto(c, pct);
+              }}
+            >
+              <option value="">Não usar peça do estoque</option>
+              {estoque.map((i) => (
+                <option key={i.id} value={i.id} disabled={i.quantidade <= 0}>
+                  {i.nome} · {i.quantidade} em estoque · custo {brl.format(i.custo_medio)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           Qual peça
-          <input name="peca" defaultValue={servico?.peca ?? ""} placeholder="Ex.: SSD 480GB Kingston" />
+          <input ref={pecaRef} name="peca" defaultValue={servico?.peca ?? ""} placeholder="Ex.: SSD 480GB Kingston" />
         </label>
         <div className="grid3 compacto">
           <label>

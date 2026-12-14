@@ -6,7 +6,7 @@ import { IcUsuario } from "@/components/Icones";
 import { usuarioAtual } from "@/lib/auth";
 import { usaPessoal, usaProfissional, inicioDe } from "@/lib/jwt";
 
-type Aba = "inicio" | "servicos" | "relatorios" | "novo" | "gastos" | "suprimentos" | "conta";
+type Aba = "inicio" | "servicos" | "estoque" | "relatorios" | "novo" | "gastos" | "suprimentos" | "conta";
 
 export default async function Shell({ ativo, children }: { ativo: Aba; children: React.ReactNode }) {
   const u = await usuarioAtual();
@@ -38,6 +38,7 @@ export default async function Shell({ ativo, children }: { ativo: Aba; children:
             {pro && item("/servicos", "servicos", "Serviços")}
             {pro && item("/relatorios", "relatorios", "Relatórios")}
             {pro && item("/suprimentos", "suprimentos", "Suprimentos")}
+            {pro && item("/estoque", "estoque", "Estoque")}
             {pes && item("/gastos", "gastos", pro ? "Gastos pessoais" : "Painel")}
           </nav>
           <div className="topo-dir">

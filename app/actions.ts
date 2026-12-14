@@ -140,6 +140,11 @@ RETURNING id`,
     );
     salvoId = novo.id;
   }
+  const itemEstoque = Number(form.get("estoque_item")) || null;
+  if (itemEstoque && salvoId) {
+    const { baixarParaServico } = await import("@/lib/estoque");
+    await baixarParaServico(u.id, itemEstoque, salvoId);
+  }
   revalidatePath("/", "layout");
   const depois = form.get("continuar");
   if (depois === "recibo") redirect(`/servicos/${salvoId}?recibo=1`);
@@ -149,7 +154,11 @@ RETURNING id`,
 export async function excluirServico(form: FormData) {
   const u = await exigirUsuario("profissional");
   const id = Number(form.get("id"));
-  if (id) await sql(`DELETE FROM servicos\nWHERE usuario_id = $1\n  AND id = $2`, [u.id, id]);
+  if (id) {
+    const { devolverDoServico } = await import("@/lib/estoque");
+    await devolverDoServico(u.id, id);
+    await sql(`DELETE FROM servicos\nWHERE usuario_id = $1\n  AND id = $2`, [u.id, id]);
+  }
   revalidatePath("/", "layout");
   redirect("/servicos");
 }

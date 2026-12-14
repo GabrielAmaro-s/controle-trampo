@@ -21,6 +21,7 @@ function montar(pes: boolean, pro: boolean) {
     mais.push(
       { href: "/relatorios", nome: "Relatórios", Icone: IcRelatorios },
       { href: "/suprimentos", nome: "Suprimentos", Icone: IcSuprimentos },
+      { href: "/estoque", nome: "Estoque de peças", Icone: IcSuprimentos },
       { href: "/gastos/cartoes", nome: "Cartões e faturas", Icone: IcCartao },
       { href: "/gastos/reserva", nome: "Reserva", Icone: IcCofre },
       { href: "/gastos/entradas", nome: "Entradas", Icone: IcEntrada },
@@ -30,7 +31,7 @@ function montar(pes: boolean, pro: boolean) {
   } else if (pro) {
     abas.push({ href: "/", nome: "Início", Icone: IcInicio, exato: true }, { href: "/servicos", nome: "Serviços", Icone: IcServicos });
     abas.push({ href: "/relatorios", nome: "Relatórios", Icone: IcRelatorios });
-    mais.push({ href: "/suprimentos", nome: "Suprimentos", Icone: IcSuprimentos }, { href: "/gastos/cartoes", nome: "Cartões e faturas", Icone: IcCartao });
+    mais.push({ href: "/suprimentos", nome: "Suprimentos", Icone: IcSuprimentos }, { href: "/estoque", nome: "Estoque de peças", Icone: IcSuprimentos }, { href: "/gastos/cartoes", nome: "Cartões e faturas", Icone: IcCartao });
     criar.push({ href: "/servicos/novo", nome: "Serviço" }, { href: "/suprimentos/novo", nome: "Suprimento" });
   } else {
     abas.push({ href: "/gastos", nome: "Painel", Icone: IcInicio, exato: true }, { href: "/gastos/lancamentos", nome: "Gastos", Icone: IcLista });
