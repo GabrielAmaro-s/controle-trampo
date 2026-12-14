@@ -1,0 +1,80 @@
+name: App Android
+
+on:
+  push:
+    branches: [main, feat/app-flutter]
+    paths: ["mobile/**", ".github/workflows/app-android.yml"]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    name: Gerar APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # O git guarda só os arquivos próprios do app; o resto do projeto Android é gerado aqui.
+      - name: Completar o projeto
+        run: |
+          flutter create --org app.mycontrol --project-name mycontrol --platforms android . 2>&1 | tee ../log-1-create.txt
+          rm -f test/widget_test.dart
+
+      - name: Baixar dependências
+        run: flutter pub get 2>&1 | tee ../log-2-pub.txt
+
+      - name: Analisar o código
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee ../log-3-analyze.txt
+
+      - name: Testes
+        run: flutter test 2>&1 | tee ../log-4-test.txt
+
+      - name: Assinatura fixa (se configurada)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            mkdir -p ~/.android
+            echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Usando a chave fixa do repositório."
+          else
+            echo "Sem chave fixa: o APK sai com uma assinatura nova."
+          fi
+
+      - name: Gerar APK
+        run: |
+          flutter build apk --release --build-number=${{ github.run_number }} 2>&1 | tee ../log-5-build.txt
+          cp build/app/outputs/flutter-apk/app-release.apk ../myControl.apk
+          ls -la ../myControl.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: myControl-android
+          path: myControl.apk
+          retention-days: 30
+
+      # Mostra o final do log que falhou como anotação (fácil de ler na página do run e pela API).
+      - name: Resumo do erro
+        if: failure()
+        working-directory: .
+        run: |
+          for f in log-*.txt; do
+            [ -f "$f" ] || continue
+            corpo=$(grep -E "error|Error|ERRO|FAILURE|What went wrong|e: |\.dart:[0-9]+|\.kt:[0-9]+" "$f" | head -60)
+            [ -z "$corpo" ] && corpo=$(tail -40 "$f")
+            corpo="${corpo//'%'/'%25'}"; corpo="${corpo//$'\n'/'%0A'}"; corpo="${corpo//$'\r'/}"
+            echo "::error title=$f::$corpo"
+          done
