@@ -1,4 +1,5 @@
 import Shell from "@/components/Shell";
+import EscolhaTema from "@/components/EscolhaTema";
 import { PerfilForm, SenhaForm, ModulosForm, ReciboConfigForm } from "@/components/ContaForms";
 import { dadosEmissor } from "@/lib/recibo";
 import { usaProfissional } from "@/lib/jwt";
@@ -39,6 +40,8 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
       {!u.email.includes("@") && (
         <p className="aviso">Tu ainda entra com o usuário <b>{u.email}</b>. Cadastra teu e-mail abaixo para entrar com ele daqui pra frente.</p>
       )}
+
+      <EscolhaTema />
 
       <section className="card">
         <h2>O que tu usa</h2>

@@ -606,3 +606,77 @@ body { overflow-x: clip; }
 }
 @keyframes subir { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+/* =====================================================================
+   MODO ESCURO (feat/modo-escuro) — classe "escuro" no <html>, posta pelo
+   script do layout conforme a preferência (auto/claro/escuro)
+   ===================================================================== */
+html.escuro {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --card: #111a2b;
+  --tx: #e5e7eb;
+  --muted: #94a3b8;
+  --borda: #243045;
+  --pri: #0d9488;
+  --pri-esc: #5eead4;
+  --pri-claro: #0f3532;
+  --escuro: #0f172a;
+  --pos: #34d399;
+  --neg: #f87171;
+  --amar: #fbbf24;
+  --amar-bg: #2a2111;
+}
+html.escuro body { background: var(--bg); color: var(--tx); }
+html.escuro .card, html.escuro .kpi, html.escuro .subnav, html.escuro .fatura-mini,
+html.escuro .chip, html.escuro .btn, html.escuro .modulo, html.escuro .cartao-opcao,
+html.escuro .copiar-linha code, html.escuro .segmentado button.ativo { background: var(--card); color: var(--tx); border-color: var(--borda); }
+html.escuro input, html.escuro select, html.escuro textarea { background: #0d1524; color: var(--tx); border-color: #2c3a52; }
+html.escuro input::placeholder, html.escuro textarea::placeholder { color: #64748b; }
+html.escuro .btn.primario { background: var(--pri); border-color: var(--pri); color: #fff; }
+html.escuro .btn.primario:hover { background: #0f766e; color: #fff; }
+html.escuro .btn.perigo { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+html.escuro .chip.ativo { background: var(--pri); border-color: var(--pri); color: #fff; }
+html.escuro .kpi.destaque { background: #020617; border-color: #1e293b; }
+html.escuro .tabela td, html.escuro .lista-taxas li { border-color: #1c2638; }
+html.escuro .tabela tbody tr:hover, html.escuro .lista-gastos li a:hover,
+html.escuro .hbarra:not(.estatica):hover, html.escuro .coluna:hover, html.escuro .lista-faturas a:hover { background: #16213a; }
+html.escuro .lista-gastos li a { border-color: #1c2638; }
+html.escuro .segmentado { background: #0d1524; }
+html.escuro .tag.ok { background: #063d2e; color: #6ee7b7; }
+html.escuro .tag.pend { background: #3d2c07; color: #fcd34d; }
+html.escuro .tag-parc { background: #1e1b4b; color: #c7d2fe; }
+html.escuro .tag-empresa { background: #3d2c07; color: #fcd34d; }
+html.escuro .tag-auto { background: #0c2a3e; color: #7dd3fc; }
+html.escuro .grafico .grade { stroke: #1c2638; }
+html.escuro .pt-atual, html.escuro .pt-anterior { stroke: var(--card); }
+html.escuro .modulo.ativo { background: #0f2a28; }
+html.escuro .fatura-mini.reserva-mini { background: linear-gradient(135deg, #0b2a22, var(--card)); border-color: #14532d; }
+html.escuro .x:hover { background: #3f1515; }
+html.escuro .aviso { background: var(--amar-bg); border-color: #4a3a12; color: #fcd34d; }
+html.escuro .sucesso { background: #062e24; border-color: #14532d; color: #6ee7b7; }
+html.escuro .erro { color: #fca5a5; }
+html.escuro .passo-a-passo code { background: #1c2638; }
+html.escuro .integracao .lista-simples li + li, html.escuro .folha-lista li + li { border-color: #1c2638; }
+html.escuro .chave-nova { background: #0f2a28; border-color: #134e4a; }
+html.escuro .resumo > div { background: #0d1524; }
+html.escuro fieldset { border-color: #2c3a52; }
+html.escuro a { color: inherit; }
+html.escuro a.sublinhado, html.escuro .link-recibo { color: var(--pri-esc); }
+@media (max-width: 640px) {
+  html.escuro .barra-mobile { background: rgba(17, 26, 43, .96); border-color: var(--borda); }
+  html.escuro .bm-item { color: #8b9ab0; }
+  html.escuro .bm-item.ativo { color: var(--pri-esc); }
+  html.escuro .bm-item:active { background: #16213a; }
+  html.escuro .bm-mais-novo { box-shadow: 0 8px 18px rgba(0,0,0,.4), 0 0 0 4px var(--card); }
+  html.escuro .folha { background: var(--card); }
+  html.escuro .folha-criar .btn { background: #0f2a28; border-color: #134e4a; color: var(--pri-esc); }
+  html.escuro .folha-lista a, html.escuro .folha-sair { color: var(--tx); }
+  html.escuro .folha-sair { color: var(--neg); }
+}
+
+/* escolha do tema em Minha conta */
+.tema-opcoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tema-opcoes button { padding: 12px 8px; border-radius: 12px; border: 1px solid var(--borda); background: var(--card); color: var(--tx); font: inherit; cursor: pointer; display: grid; gap: 4px; justify-items: center; }
+.tema-opcoes button.ativo { border-color: var(--pri); box-shadow: 0 0 0 2px var(--pri-claro); font-weight: 650; }
+.tema-opcoes span { font-size: 22px; }
