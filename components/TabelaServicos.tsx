@@ -37,15 +37,16 @@ export default function TabelaServicos({ servicos }: { servicos: Servico[] }) {
               <td data-l="Pagamento">
                 <form action={alternarPago}>
                   <input type="hidden" name="id" value={s.id} />
-                  <button className={`tag ${s.pago ? "ok" : "pend"}`} title="Clique para alternar">
+                  <button className={`tag tag-pg ${s.pago ? "ok" : "pend"}`} title={s.pago ? "Marcar como a receber" : "Marcar como pago"}>
                     {s.pago ? "Pago" : "A receber"}
                   </button>
                   {numeroWhats(s.telefone) && (
-                    <a href={`/servicos/${s.id}#whats`} className="link-recibo link-whats" title="Mandar mensagem no WhatsApp">
+                    <a href={`/servicos/${s.id}#whats`} className="link-recibo bt-recibo link-whats" title="Mandar mensagem no WhatsApp">
                       WhatsApp
                     </a>
                   )}
-                  <a href={`/api/recibo/${s.id}`} target="_blank" rel="noopener" className="link-recibo" title="Abrir recibo em PDF">
+                  <a href={`/api/recibo/${s.id}`} target="_blank" rel="noopener" className="link-recibo bt-recibo" title="Abrir recibo em PDF">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M9 14h6M9 17h4" /></svg>
                     Recibo
                   </a>
                 </form>
