@@ -606,3 +606,14 @@ body { overflow-x: clip; }
 }
 @keyframes subir { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== Clientes (feat/clientes) ===== */
+.lista-clientes { list-style: none; margin: 0; padding: 0; }
+.lista-clientes li + li { border-top: 1px solid #f1f5f9; }
+.lista-clientes a { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 10px 4px; color: inherit; border-radius: 10px; }
+.lista-clientes a:hover { background: #f8fafc; }
+.lc-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--pri-claro); color: var(--pri-esc); font-weight: 700; }
+.lc-info { display: grid; gap: 2px; min-width: 0; }
+.lc-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-valor { display: grid; text-align: right; gap: 2px; }
+.lc-valor small { font-size: 12px; }
