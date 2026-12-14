@@ -103,6 +103,32 @@ export default function IntegracaoIphone({ ativa, criado, usado, recentes, url, 
         </p>
       </details>
 
+      <details className="passo-a-passo">
+        <summary>Lançar falando com a Siri (Pix, dinheiro e entradas)</summary>
+        <p className="muted">
+          Para o que o cartão não pega: tu fala <b>&quot;E aí Siri, gastei&quot;</b> e dita o gasto. Usa a mesma chave acima.
+        </p>
+        <ol>
+          <li>No app <b>Atalhos</b>, aba <b>Atalhos</b>, toca em <b>+</b>. Renomeia o atalho para <b>Gastei</b> (é o nome que tu vai falar).</li>
+          <li>Adiciona a ação <b>Ditar Texto</b> (idioma Português).</li>
+          <li>
+            Adiciona <b>Obter Conteúdo do URL</b> com o endereço abaixo, <b>Método</b> POST, o mesmo cabeçalho <code>Authorization</code> e, em <b>Corpo</b> JSON,
+            um campo <code>texto</code> com a variável <b>Texto Ditado</b>.
+          </li>
+          <li>Adiciona <b>Mostrar Notificação</b> com <b>Conteúdo do URL</b>.</li>
+          <li>Testa: &quot;E aí Siri, gastei&quot;, espera o sinal e fala o gasto.</li>
+        </ol>
+        <Copiar rotulo="Endereço para a Siri" valor={url.replace("/transacao", "/lancar")} />
+        <p className="muted">Exemplos que funcionam:</p>
+        <ul className="exemplos-fala">
+          <li>&quot;30 no mercado&quot; (sem dizer a forma, entra como Pix)</li>
+          <li>&quot;35,90 de gasolina no débito&quot;</li>
+          <li>&quot;almoço 25 em dinheiro&quot;</li>
+          <li>&quot;fone 120 reais em 3x no Nubank&quot; (crédito, na fatura do cartão citado)</li>
+          <li>&quot;recebi 500 de salário&quot; (vira <b>entrada</b>)</li>
+        </ul>
+      </details>
+
       {recentes.length > 0 && (
         <>
           <h3 className="mt">Últimas recebidas</h3>

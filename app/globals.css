@@ -430,9 +430,9 @@ input[type="range"] { padding: 0; accent-color: var(--pri); height: 38px; }
 /* integração iPhone */
 .tag-auto { display: inline-block; font-size: 11px; background: #e0f2fe; color: #075985; border-radius: 99px; padding: 1px 7px; margin-left: 6px; font-weight: 600; vertical-align: 1px; }
 .integracao .tag { cursor: default; }
-.chave-nova { background: var(--pri-claro); border: 1px solid #99f6e4; border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; margin-bottom: 10px; }
+.chave-nova { background: var(--pri-claro); border: 1px solid #99f6e4; border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
 .chave-nova p { margin: 0; }
-.copiar { display: grid; gap: 4px; min-width: 0; }
+.copiar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
 .chave-nova > * { min-width: 0; }
 .copiar .muted { font-size: 12.5px; }
 .copiar-linha { display: flex; gap: 8px; align-items: center; }
@@ -606,3 +606,6 @@ body { overflow-x: clip; }
 }
 @keyframes subir { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== Lançar pela Siri (feat/siri-lancamento) ===== */
+.exemplos-fala { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
