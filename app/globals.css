@@ -880,3 +880,15 @@ html.escuro .btn-whats { background: #25d366; border-color: #25d366; color: #073
 @media (min-width: 641px) and (max-width: 1180px) {
   .topo nav { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); padding-right: 24px; }
 }
+
+/* ===== Coluna Pagamento: etiqueta numa linha só e recibo como botão ===== */
+.tabela td[data-l="Pagamento"] { white-space: nowrap; }
+.tabela td[data-l="Pagamento"] form { flex-wrap: nowrap; gap: 8px; }
+.tag-pg { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 96px; white-space: nowrap; line-height: 1.2; }
+.tag-pg::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.tag-pg:hover { filter: brightness(1.08); }
+.bt-recibo { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; font-weight: 600; padding: 4px 10px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--pri) 45%, transparent); }
+.bt-recibo:hover { background: color-mix(in srgb, var(--pri) 12%, transparent); }
+.bt-recibo.link-whats { border-color: color-mix(in srgb, #128c4a 45%, transparent); }
+.bt-recibo.link-whats:hover { background: color-mix(in srgb, #128c4a 12%, transparent); }
+html.escuro .bt-recibo.link-whats { color: #4ade80; border-color: rgba(74, 222, 128, .4); }
