@@ -114,7 +114,7 @@ class _NovoGastoState extends State<NovoGasto> {
               ),
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
-              value: _parcelas,
+              initialValue: _parcelas,
               decoration: const InputDecoration(labelText: 'Parcelas'),
               items: List.generate(24, (i) => i + 1)
                   .map((n) => DropdownMenuItem(value: n, child: Text(n == 1 ? 'À vista (1x)' : '${n}x${valor > 0 ? ' de ${moeda(valor / n)}' : ''}')))

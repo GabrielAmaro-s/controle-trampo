@@ -120,7 +120,7 @@ class _NovoServicoState extends State<NovoServico> {
             onChanged: (v) => setState(() => _pago = v),
           ),
           DropdownButtonFormField<String>(
-            value: sessao.etapas.any((e) => e['id'] == _status) ? _status : null,
+            initialValue: sessao.etapas.any((e) => e['id'] == _status) ? _status : null,
             decoration: const InputDecoration(labelText: 'Etapa'),
             items: sessao.etapas.map((e) => DropdownMenuItem(value: e['id'], child: Text(e['nome']!))).toList(),
             onChanged: (v) => setState(() => _status = v ?? 'entregue'),
