@@ -461,6 +461,12 @@ body { overflow-x: clip; }
 .folha-fundo { display: none; }
 
 @media (max-width: 640px) {
+  /* o iPhone pinta a área do relógio com o fundo da página: fundo escuro no html/body,
+     conteúdo claro só dentro do main */
+  html, body { background: var(--escuro); }
+  .conteudo { background: var(--bg); min-height: calc(100vh - 56px - env(safe-area-inset-top)); max-width: none; margin: 0; }
+  .conteudo > * { max-width: 100%; }
+
   /* 16px nos campos: o iPhone não dá zoom ao tocar */
   input, select, textarea { font-size: 16px; min-width: 0; max-width: 100%; }
   .data-cliente { grid-template-columns: 1fr; }
