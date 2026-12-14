@@ -91,7 +91,7 @@ h2 { font-size: 1rem; margin: 0 0 12px; }
 .alerta h2 { color: var(--amar); margin-bottom: 4px; }
 .alerta p { margin: 0; }
 .alerta a { text-decoration: underline; }
-.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.duas-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 .vazio { color: var(--muted); text-align: center; padding: 24px 0; margin: 0; }
 .sucesso { background: var(--pri-claro); color: var(--pri-esc); padding: 10px 14px; border-radius: 10px; margin: 0; }
 .erro { color: var(--neg); margin: 0; }
@@ -167,7 +167,7 @@ label.check input { width: 18px; height: 18px; accent-color: var(--pri); }
 .barra-mobile { display: none; }
 @media (max-width: 860px) {
   .cards { grid-template-columns: 1fr 1fr; }
-  .duas-colunas { grid-template-columns: 1fr; }
+  .duas-colunas { grid-template-columns: minmax(0, 1fr); }
   .intervalo { margin-left: 0; }
 }
 @media (max-width: 640px) {
@@ -452,6 +452,8 @@ input[type="range"] { padding: 0; accent-color: var(--pri); height: 38px; }
    CELULAR (revisão de responsividade)
    ===================================================================== */
 body { overflow-x: clip; }
+.card { min-width: 0; }
+.rolagem-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .subnav { max-width: 100%; scrollbar-width: none; scroll-behavior: smooth; }
 .subnav::-webkit-scrollbar { display: none; }
 .so-desktop { display: inline; }
@@ -534,6 +536,8 @@ body { overflow-x: clip; }
   .grafico .eixo { font-size: 12px; }
   .legenda { flex-wrap: wrap; gap: 6px 14px; }
   .tabela.simples td, .tabela.simples th { padding: 9px 4px; font-size: 14px; }
+  .rolagem-x .tabela.simples td, .rolagem-x .tabela.simples th { font-size: 13px; padding: 8px 3px; }
+  .rolagem-x .tabela.simples th { letter-spacing: 0; }
   .colunas { height: 160px; }
   .col-valor { font-size: 10px; }
   .lista-gastos li a { min-height: 56px; grid-template-columns: 46px 1fr auto; gap: 10px; }
