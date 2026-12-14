@@ -7,6 +7,8 @@ import { exigirUsuario } from "@/lib/auth";
 import { sql, SELECT_SERVICO, type Servico } from "@/lib/db";
 import { sugestoes } from "@/lib/sugestoes";
 import { hoje } from "@/lib/format";
+import AvisoWhatsapp from "@/components/AvisoWhatsapp";
+import { dadosEmissor } from "@/lib/recibo";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,16 @@ export default async function Editar({ params, searchParams }: { params: Promise
     searchParams,
   ]);
   if (!servico) notFound();
+  const em = await dadosEmissor(u.id, u.nome ?? null);
+  const dadosMsg = {
+    cliente: servico.cliente,
+    equipamento: servico.equipamento,
+    descricao: servico.descricao,
+    total: servico.total,
+    data: servico.data,
+    assinatura: em.titulo || em.nome || "",
+    garantiaDias: em.garantia_dias,
+  };
   const pdf = `/api/recibo/${servico.id}`;
   return (
     <Shell ativo="servicos">
@@ -45,6 +57,7 @@ export default async function Editar({ params, searchParams }: { params: Promise
           Antes do primeiro recibo, preenche teu nome, CPF/CNPJ e telefone em <Link href="/conta#recibo" className="sublinhado">Minha conta → Dados do recibo</Link>.
         </p>
       )}
+      <AvisoWhatsapp telefone={servico.telefone} dados={dadosMsg} padrao={servico.pago ? "pronto" : "cobranca"} />
       <ServicoForm servico={servico} hoje={hoje()} {...s} />
     </Shell>
   );

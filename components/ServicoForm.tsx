@@ -22,10 +22,12 @@ type Props = {
   clientes: string[];
   descricoes: string[];
   acrescimoPadrao: number;
+  telefones?: Record<string, string>;
 };
 
-export default function ServicoForm({ servico, hoje, clientes, descricoes, acrescimoPadrao }: Props) {
+export default function ServicoForm({ servico, hoje, clientes, descricoes, acrescimoPadrao, telefones = {} }: Props) {
   const [estado, acao, enviando] = useActionState(salvarServico, {});
+  const [fone, setFone] = useState(servico?.telefone ?? "");
   const [custo, setCusto] = useState(servico ? fmt(servico.custo_peca) : "");
   const [pct, setPct] = useState(servico ? fmtPct(servico.acrescimo_pct) : fmtPct(acrescimoPadrao));
   const [valorPeca, setValorPeca] = useState(servico ? fmt(servico.valor_peca) : "");
@@ -56,7 +58,22 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
         </label>
         <label>
           Cliente
-          <input name="cliente" list="lista-clientes" defaultValue={servico?.cliente} placeholder="Nome do cliente" required autoComplete="off" />
+          <input
+            name="cliente"
+            list="lista-clientes"
+            defaultValue={servico?.cliente}
+            placeholder="Nome do cliente"
+            required
+            autoComplete="off"
+            onChange={(e) => {
+              const t = telefones[e.target.value.trim().toLowerCase()];
+              if (t && !fone) setFone(t);
+            }}
+          />
+        </label>
+        <label>
+          WhatsApp do cliente <span className="muted">(opcional)</span>
+          <input name="telefone" type="tel" inputMode="tel" value={fone} onChange={(e) => setFone(e.target.value)} placeholder="(53) 99999-9999" autoComplete="off" />
         </label>
       </div>
 

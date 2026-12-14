@@ -148,6 +148,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS config_usuario_chave_idx ON config (usuario_id
 ALTER TABLE servicos ADD COLUMN IF NOT EXISTS equipamento TEXT;
 ALTER TABLE servicos ADD COLUMN IF NOT EXISTS recibo_numero INT;
 CREATE UNIQUE INDEX IF NOT EXISTS servicos_recibo_idx ON servicos (usuario_id, recibo_numero) WHERE recibo_numero IS NOT NULL;
+ALTER TABLE servicos ADD COLUMN IF NOT EXISTS telefone TEXT;
 ALTER TABLE gastos ADD COLUMN IF NOT EXISTS automatico BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS integracao_tokens (
   usuario_id  INT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
@@ -226,6 +227,7 @@ export type Servico = {
   observacao: string | null;
   equipamento: string | null;
   recibo_numero: number | null;
+  telefone: string | null;
   total: number;
   custo_total: number;
   lucro: number;
@@ -246,6 +248,7 @@ SELECT id,
        observacao,
        equipamento,
        recibo_numero,
+       telefone,
        (valor_peca + valor_servico)::float8           AS total,
        (custo_peca + outros_custos)::float8           AS custo_total,
        (valor_peca + valor_servico - custo_peca - outros_custos)::float8 AS lucro

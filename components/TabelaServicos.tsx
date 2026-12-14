@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { numeroWhats } from "@/lib/whatsapp";
 import type { Servico } from "@/lib/db";
 import { moeda, dataBR } from "@/lib/format";
 import { alternarPago } from "@/app/actions";
@@ -37,6 +38,11 @@ export default function TabelaServicos({ servicos }: { servicos: Servico[] }) {
                   <button className={`tag ${s.pago ? "ok" : "pend"}`} title="Clique para alternar">
                     {s.pago ? "Pago" : "A receber"}
                   </button>
+                  {numeroWhats(s.telefone) && (
+                    <a href={`/servicos/${s.id}#whats`} className="link-recibo link-whats" title="Mandar mensagem no WhatsApp">
+                      WhatsApp
+                    </a>
+                  )}
                   <a href={`/api/recibo/${s.id}`} target="_blank" rel="noopener" className="link-recibo" title="Abrir recibo em PDF">
                     Recibo
                   </a>

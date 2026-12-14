@@ -109,8 +109,9 @@ export async function salvarServico(_: unknown, form: FormData): Promise<{ erro?
   const pago = form.get("pago") === "on";
   const obs = texto(form.get("observacao")) || null;
   const equipamento = texto(form.get("equipamento")) || null;
+  const telefone = texto(form.get("telefone")).replace(/[^\d+() -]/g, "").slice(0, 25) || null;
 
-  const valores = [u.id, data, cliente, descricao, peca, custoPeca, acrescimo, valorPeca, valorServico, outros, pago, obs, equipamento];
+  const valores = [u.id, data, cliente, descricao, peca, custoPeca, acrescimo, valorPeca, valorServico, outros, pago, obs, equipamento, telefone];
   let salvoId = id;
   if (id) {
     await sql(
@@ -126,15 +127,16 @@ SET data          = $2,
     outros_custos = $10,
     pago          = $11,
     observacao    = $12,
-    equipamento   = $13
+    equipamento   = $13,
+    telefone      = $14
 WHERE usuario_id = $1
-  AND id = $14`,
+  AND id = $15`,
       [...valores, id],
     );
   } else {
     const [novo] = await sql<{ id: number }>(
-      `INSERT INTO servicos (usuario_id, data, cliente, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos, pago, observacao, equipamento)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+      `INSERT INTO servicos (usuario_id, data, cliente, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos, pago, observacao, equipamento, telefone)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
 RETURNING id`,
       valores,
     );
