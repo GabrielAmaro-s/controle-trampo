@@ -758,3 +758,21 @@ body { overflow-x: clip; }
 .lista-limites label { display: grid; grid-template-columns: 1fr 130px; gap: 10px; align-items: center; padding: 8px 0; }
 .lista-limites label > span { display: grid; gap: 1px; }
 .lista-limites input { text-align: right; }
+/* ===== Importar fatura (feat/importar-fatura) ===== */
+.importar-arquivo { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.importar-arquivo input[type=file] { flex: 1 1 220px; min-width: 0; font-size: 14px; }
+.lista-import { list-style: none; margin: 8px 0 0; padding: 0; }
+.lista-import li { display: grid; grid-template-columns: 1fr 170px; gap: 10px; align-items: center; padding: 8px 0; }
+.lista-import li + li { border-top: 1px solid #f1f5f9; }
+.lista-import li.desmarcada .li-check { opacity: .55; }
+.li-check { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; cursor: pointer; }
+.li-check input { width: 20px; height: 20px; }
+.li-info { display: grid; gap: 1px; min-width: 0; }
+.li-info b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.li-aviso { color: var(--amar); }
+.li-valor { font-weight: 700; white-space: nowrap; }
+.importar-final { margin-top: 12px; border-top: 1px solid var(--borda); padding-top: 12px; }
+@media (max-width: 640px) {
+  .lista-import li { grid-template-columns: 1fr; gap: 6px; }
+  .lista-import select { margin-left: 32px; width: calc(100% - 32px); }
+}
