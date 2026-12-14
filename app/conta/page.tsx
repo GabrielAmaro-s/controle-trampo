@@ -99,6 +99,11 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
           <p className="dica">Cada conta só enxerga os próprios dados.</p>
         </section>
       )}
+      <section className="card" id="backup">
+        <h2>Backup</h2>
+        <p className="muted mb">Baixa tudo o que tu lançou numa planilha do Excel (uma aba para cada parte: serviços, gastos, entradas, reserva...). Abre também no Google Planilhas e no Numbers.</p>
+        <a href="/api/backup" className="btn">⬇ Baixar backup (Excel)</a>
+      </section>
     </Shell>
   );
 }
