@@ -153,6 +153,26 @@ ALTER TABLE servicos ADD COLUMN IF NOT EXISTS status_em TIMESTAMPTZ;
 ALTER TABLE servicos ADD COLUMN IF NOT EXISTS acompanhamento TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS servicos_acompanhamento_idx ON servicos (acompanhamento) WHERE acompanhamento IS NOT NULL;
 ALTER TABLE servicos ADD COLUMN IF NOT EXISTS telefone TEXT;
+CREATE TABLE IF NOT EXISTS orcamentos (
+  id            SERIAL PRIMARY KEY,
+  usuario_id    INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  numero        INT NOT NULL,
+  data          DATE NOT NULL DEFAULT CURRENT_DATE,
+  cliente       TEXT NOT NULL,
+  equipamento   TEXT,
+  descricao     TEXT NOT NULL,
+  peca          TEXT,
+  custo_peca    NUMERIC(12,2) NOT NULL DEFAULT 0,
+  acrescimo_pct NUMERIC(8,2)  NOT NULL DEFAULT 0,
+  valor_peca    NUMERIC(12,2) NOT NULL DEFAULT 0,
+  valor_servico NUMERIC(12,2) NOT NULL DEFAULT 0,
+  validade_dias INT NOT NULL DEFAULT 7,
+  observacao    TEXT,
+  situacao      TEXT NOT NULL DEFAULT 'pendente',
+  servico_id    INT REFERENCES servicos(id) ON DELETE SET NULL,
+  criado_em     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (usuario_id, numero)
+);
 ALTER TABLE gastos ADD COLUMN IF NOT EXISTS automatico BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS integracao_tokens (
   usuario_id  INT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
