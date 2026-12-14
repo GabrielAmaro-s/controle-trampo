@@ -1,5 +1,6 @@
 import Shell from "@/components/Shell";
 import AtivarNotificacoes from "@/components/AtivarNotificacoes";
+import EscolhaTema from "@/components/EscolhaTema";
 import { PerfilForm, SenhaForm, ModulosForm, ReciboConfigForm } from "@/components/ContaForms";
 import { dadosEmissor } from "@/lib/recibo";
 import { usaProfissional } from "@/lib/jwt";
@@ -42,6 +43,7 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
       )}
 
       <AtivarNotificacoes />
+      <EscolhaTema />
 
       <section className="card">
         <h2>O que tu usa</h2>
