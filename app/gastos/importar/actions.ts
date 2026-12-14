@@ -18,7 +18,7 @@ export type Previa = {
 export async function analisarArquivo(_: Previa, form: FormData): Promise<Previa> {
   const u = await exigirUsuario("pessoal");
   const arq = form.get("arquivo");
-  if (!(arq instanceof File) || arq.size === 0) return { erro: "Escolhe o arquivo da fatura ou do extrato." };
+  if (!(arq instanceof File) || arq.size === 0) return { erro: "Escolha o arquivo da fatura ou do extrato." };
   if (arq.size > 2_000_000) return { erro: "Arquivo grande demais (máximo 2 MB)." };
   const bytes = new Uint8Array(await arq.arrayBuffer());
   let texto = new TextDecoder("utf-8").decode(bytes);
@@ -79,9 +79,9 @@ export async function importarLinhas(_: { ok?: string; erro?: string }, form: Fo
   try {
     linhas = JSON.parse(String(form.get("linhas") ?? "[]"));
   } catch {
-    return { erro: "Não consegui ler a seleção. Analisa o arquivo de novo." };
+    return { erro: "Não consegui ler a seleção. Analise o arquivo de novo, por favor." };
   }
-  if (!Array.isArray(linhas) || !linhas.length) return { erro: "Marca pelo menos um lançamento." };
+  if (!Array.isArray(linhas) || !linhas.length) return { erro: "Marque pelo menos um lançamento." };
   const destino = String(form.get("destino") ?? "");
   const cartaoId = destino.startsWith("cartao:") ? Number(destino.slice(7)) : null;
   const formaFixa = !cartaoId && FORMAS.some((f) => f.id === destino) ? destino : null;

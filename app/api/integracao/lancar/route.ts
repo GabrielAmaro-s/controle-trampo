@@ -33,18 +33,18 @@ export async function POST(req: NextRequest) {
   const corpo = await lerCorpo(req);
   const chave = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || (typeof corpo.chave === "string" ? corpo.chave : null);
   const u = await usuarioDaChave(chave);
-  if (!u) return resposta(401, "Chave inválida. Gera uma nova em Cartões e faturas no myControl.");
-  if (!usaPessoal(u.modulos as "pessoal" | "profissional" | "ambos")) return resposta(403, "Tua conta não usa o controle pessoal.");
+  if (!u) return resposta(401, "Chave inválida. Gere uma nova em Cartões e faturas no myControl.");
+  if (!usaPessoal(u.modulos as "pessoal" | "profissional" | "ambos")) return resposta(403, "Sua conta não usa o controle pessoal.");
 
   const texto = typeof corpo.texto === "string" ? corpo.texto.trim() : "";
   if (!texto && corpo.valor == null) return resposta(200, "Conexão OK! Agora é só falar, por exemplo: gastei 30 no mercado.");
-  if (texto.toLowerCase() === "texto ditado") return resposta(400, "O campo texto chegou como texto digitado. No atalho, escolhe a variável Texto Ditado.");
+  if (texto.toLowerCase() === "texto ditado") return resposta(400, "O campo texto chegou como texto digitado. No atalho, escolha a variável Texto Ditado.");
 
   const cartoes = await sql<{ nome: string }>(`SELECT nome\nFROM cartoes\nWHERE usuario_id = $1\n  AND ativo`, [u.id]);
   const it = texto
     ? interpretar(texto, cartoes.map((c) => c.nome))
     : { tipo: "gasto" as const, valor: lerValor(corpo.valor), descricao: String(corpo.descricao ?? "Gasto"), forma: null, parcelas: 1 };
-  if (!it.valor) return resposta(400, `Não entendi o valor em "${texto}". Tenta assim: gastei 30 no mercado.`);
+  if (!it.valor) return resposta(400, `Não entendi o valor em "${texto}". Tente assim: gastei 30 no mercado.`);
   if (it.valor > 1_000_000) return resposta(400, "Valor alto demais para lançar por voz.");
 
   if (it.tipo === "entrada") {

@@ -34,7 +34,7 @@ export default function EntradaForm({ entrada, hoje, descricoes }: { entrada?: E
         </div>
         <input type="hidden" name="categoria" value={categoria} />
         {categoria === "Retirada do trampo" && (
-          <p className="dica">Use quando tu tirar dinheiro da empresa para ti. Aqui ele conta como entrada pessoal; o lucro da empresa não muda.</p>
+          <p className="dica">Use quando você tirar dinheiro da empresa para você. Aqui ele conta como entrada pessoal; o lucro da empresa não muda.</p>
         )}
       </div>
       <label>

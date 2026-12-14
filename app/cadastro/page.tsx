@@ -19,7 +19,7 @@ export default async function Cadastro() {
         <div className="card">
           <div className="auth-marca"><Marca tamanho={44} escuro={false} /></div>
           <h1>Cadastros fechados</h1>
-          <p className="sub">No momento não estamos aceitando novas contas.</p>
+          <p className="sub">No momento não estamos abrindo novas contas. Se você recebeu um convite, peça um novo link para quem indicou.</p>
           <p className="rodape"><Link href="/login">Voltar para o login</Link></p>
         </div>
       )}

@@ -51,7 +51,7 @@ export default function ContaFixaForm({ c, categorias, formas, cartoes }: Props)
       )}
       <label className="check">
         <input type="checkbox" name="automatico" defaultChecked={c ? c.automatico : true} />
-        Lançar sozinho no dia do vencimento <span className="muted">(desmarca para contas de valor variável, como luz: aí tu confirma o valor)</span>
+        Lançar sozinho no dia do vencimento <span className="muted">(desmarque para contas de valor variável, como luz: aí você confirma o valor)</span>
       </label>
       {estado?.erro && <p className="erro">{estado.erro}</p>}
       {estado?.ok && <p className="sucesso">{estado.ok}</p>}

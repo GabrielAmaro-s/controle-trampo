@@ -38,13 +38,13 @@ export async function POST(req: NextRequest) {
   const corpo = await lerCorpo(req);
   const chave = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || str(corpo.chave) || null;
   const u = await usuarioDaChave(chave);
-  if (!u) return resposta(401, "Chave inválida. Gera uma nova em Cartões e faturas no myControl.");
-  if (!usaPessoal(u.modulos as "pessoal" | "profissional" | "ambos")) return resposta(403, "Tua conta não usa o controle pessoal.");
+  if (!u) return resposta(401, "Chave inválida. Gere uma nova em Cartões e faturas no myControl.");
+  if (!usaPessoal(u.modulos as "pessoal" | "profissional" | "ambos")) return resposta(403, "Sua conta não usa o controle pessoal.");
 
   const app = str(corpo.app).slice(0, 60);
   const texto = [str(corpo.titulo), str(corpo.texto)].filter(Boolean).join(" · ").slice(0, 600);
   if (!texto) return resposta(200, "Conexão OK! As compras vão chegar quando o banco mandar a notificação.");
-  if (/\[(notification|not_title|app_name)[^\]]*\]/i.test(texto)) return resposta(400, "O texto chegou com o nome da variável. Confere a mensagem configurada no app de automação.");
+  if (/\[(notification|not_title|app_name)[^\]]*\]/i.test(texto)) return resposta(400, "O texto chegou com o nome da variável. Confira a mensagem configurada no app de automação.");
 
   const n = interpretarNotificacao(texto);
   if (n.tipo === "ignorar") return resposta(200, `Ignorado: ${n.motivo}.`);

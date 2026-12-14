@@ -13,7 +13,7 @@ export default async function NovoSuprimento({ searchParams }: { searchParams: P
   return (
     <Shell ativo="suprimentos">
       <SubNav ativo="novo" modo="empresa" />
-      {ok && <p className="sucesso">Suprimento salvo. Pode lançar o próximo.</p>}
+      {ok && <p className="sucesso">Suprimento salvo! Pode lançar o próximo.</p>}
       <div className="cabecalho">
         <div>
           <h1>Novo suprimento</h1>

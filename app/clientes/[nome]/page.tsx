@@ -32,7 +32,7 @@ export default async function Cliente({ params }: { params: Promise<{ nome: stri
 
       <section className="cards">
         <div className="kpi"><span>Serviços</span><strong>{c.qtd}</strong><span className="var neutro">ticket médio {moeda(ticket)}</span></div>
-        <div className="kpi"><span>Total pago a ti</span><strong>{moeda(c.total - c.a_receber)}</strong><span className="var neutro">lucro {moeda(c.lucro)}</span></div>
+        <div className="kpi"><span>Total já pago</span><strong>{moeda(c.total - c.a_receber)}</strong><span className="var neutro">lucro {moeda(c.lucro)}</span></div>
         <div className="kpi"><span>A receber</span><strong className={c.a_receber > 0 ? "neg" : ""}>{moeda(c.a_receber)}</strong></div>
         <div className="kpi"><span>Em garantia</span><strong>{emGarantia.length}</strong><span className="var neutro">{em.garantia_dias} dias de garantia</span></div>
       </section>

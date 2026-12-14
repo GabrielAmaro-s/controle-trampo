@@ -20,7 +20,7 @@ type UsuarioComSenha = Usuario & { senha_hash: string };
 export async function entrar(_: unknown, form: FormData): Promise<{ erro?: string; email?: string }> {
   const email = texto(form.get("email"));
   const senha = String(form.get("senha") ?? "");
-  if (!email || !senha) return { erro: "Informe e-mail e senha.", email };
+  if (!email || !senha) return { erro: "Preencha seu e-mail e sua senha.", email };
 
   const [u] = await sql<UsuarioComSenha>(
     `SELECT id,
@@ -38,7 +38,7 @@ WHERE LOWER(email) = LOWER($1)`,
   const ok = await conferirSenha(senha, u?.senha_hash ?? (await hashFalso));
   if (!u || !ok) {
     await espera(500);
-    return { erro: "E-mail ou senha incorretos.", email };
+    return { erro: "E-mail ou senha não conferem. Confira e tente de novo.", email };
   }
   await iniciarSessao(u);
   redirect(inicioDe(u.modulos));
@@ -69,10 +69,10 @@ async function cadastrarInterno(form: FormData): Promise<{ erro: string } | void
   if (!EMAIL_OK.test(email)) return { erro: "Informe um e-mail válido." };
   if (senha.length < 8) return { erro: "A senha precisa ter pelo menos 8 caracteres." };
   if (senha !== confirmar) return { erro: "As senhas não conferem." };
-  if (!["pessoal", "profissional", "ambos"].includes(modulos)) return { erro: "Escolha o que tu vai usar." };
+  if (!["pessoal", "profissional", "ambos"].includes(modulos)) return { erro: "Escolha o que você quer usar." };
 
   const [existe] = await sql(`SELECT 1\nFROM usuarios\nWHERE LOWER(email) = $1`, [email]);
-  if (existe) return { erro: "Já existe uma conta com esse e-mail." };
+  if (existe) return { erro: "Já existe uma conta com esse e-mail. Que tal entrar com ele?" };
 
   const [primeiro] = await sql<{ n: number }>(`SELECT COUNT(*)::int AS n\nFROM usuarios`);
   const [u] = await sql<Usuario>(

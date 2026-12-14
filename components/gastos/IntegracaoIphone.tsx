@@ -48,13 +48,13 @@ export default function IntegracaoIphone({ ativa, criado, usado, recentes, url, 
         <span className={`tag ${ativa ? "ok" : "pend"}`}>{ativa ? "Ligado" : "Desligado"}</span>
       </div>
       <p className="muted mb">
-        Toda vez que tu pagar por aproximação com o iPhone (Apple Pay), o app Atalhos manda a compra para cá: valor, lugar e cartão. Entra como gasto marcado
-        com <span className="tag-auto">auto</span>, e tu ajusta a categoria ou as parcelas se precisar.
+        Toda vez que você pagar por aproximação com o iPhone (Apple Pay), o app Atalhos manda a compra para cá: valor, lugar e cartão. Entra como gasto marcado
+        com <span className="tag-auto">auto</span>, e você ajusta a categoria ou as parcelas se precisar.
       </p>
 
       {chave ? (
         <div className="chave-nova">
-          <p><b>Tua chave nova.</b> Ela aparece só agora: copia e cola no atalho (passo 5). Se perder, é só gerar outra.</p>
+          <p><b>Sua chave nova.</b> Ela aparece só agora: copie e cole no atalho (passo 5). Se perder, é só gerar outra.</p>
           <Copiar rotulo="Chave" valor={chave} />
           <Copiar rotulo="Endereço" valor={url} />
         </div>
@@ -80,13 +80,13 @@ export default function IntegracaoIphone({ ativa, criado, usado, recentes, url, 
       <details className="passo-a-passo" open={!!chave || !ativa}>
         <summary>Como configurar no iPhone (uns 3 minutos)</summary>
         <ol>
-          <li>Abre o app <b>Atalhos</b> e vai na aba <b>Automação</b>. Toca em <b>+</b> (Nova Automação).</li>
-          <li>Escolhe <b>Transação</b>. Em <b>Cartões</b>, marca os cartões da Carteira que tu quer acompanhar. Deixa categorias e comerciantes em &quot;Qualquer&quot;.</li>
-          <li>Marca <b>Executar Imediatamente</b> (assim não pede confirmação) e toca em <b>Seguinte</b>. Escolhe <b>Nova Automação em Branco</b>.</li>
-          <li>Adiciona a ação <b>Obter Conteúdo do URL</b> e cola o endereço acima. Toca na setinha para abrir as opções: <b>Método</b> = POST.</li>
-          <li>Em <b>Cabeçalhos</b>, adiciona: chave <code>Authorization</code>, valor <code>Bearer </code> seguido da tua chave (com o espaço depois de Bearer).</li>
+          <li>Abra o app <b>Atalhos</b> e vá na aba <b>Automação</b>. Toque em <b>+</b> (Nova Automação).</li>
+          <li>Escolha <b>Transação</b>. Em <b>Cartões</b>, marque os cartões da Carteira que você quer acompanhar. Deixe categorias e comerciantes em &quot;Qualquer&quot;.</li>
+          <li>Marque <b>Executar Imediatamente</b> (assim não pede confirmação) e toque em <b>Seguinte</b>. Escolha <b>Nova Automação em Branco</b>.</li>
+          <li>Adicione a ação <b>Obter Conteúdo do URL</b> e cole o endereço acima. Toque na setinha para abrir as opções: <b>Método</b> = POST.</li>
+          <li>Em <b>Cabeçalhos</b>, adicione: chave <code>Authorization</code>, valor <code>Bearer </code> seguido da sua chave (com o espaço depois de Bearer).</li>
           <li>
-            Em <b>Corpo da Solicitação</b> = JSON, adiciona três campos de texto e, em cada valor, toca e escolhe a variável <b>Entrada do Atalho</b>, depois o
+            Em <b>Corpo da Solicitação</b> = JSON, adicione três campos de texto e, em cada valor, toque e escolha a variável <b>Entrada do Atalho</b>, depois o
             detalhe certo:
             <ul>
               <li><code>valor</code> → Quantia</li>
@@ -94,11 +94,11 @@ export default function IntegracaoIphone({ ativa, criado, usado, recentes, url, 
               <li><code>cartao</code> → Cartão ou Passe</li>
             </ul>
           </li>
-          <li>(Opcional) Adiciona <b>Mostrar Notificação</b> com o <b>Conteúdo do URL</b>, para ver &quot;Lançado R$ X em Y&quot; na hora.</li>
-          <li>Faz uma compra de teste e confere aqui embaixo.</li>
+          <li>(Opcional) Adicione <b>Mostrar Notificação</b> com o <b>Conteúdo do URL</b>, para ver &quot;Lançado R$ X em Y&quot; na hora.</li>
+          <li>Faça uma compra de teste e confira aqui embaixo.</li>
         </ol>
         <p className="muted">
-          O cartão é reconhecido pelo nome: o nome na Carteira precisa ter o nome que tu deu aqui
+          O cartão é reconhecido pelo nome: o nome na Carteira precisa ter o nome que você deu aqui
           {cartoes.length ? <> ({cartoes.join(", ")})</> : null}. Se não bater com nenhum cartão de crédito cadastrado, entra como débito e o nome da Carteira
           fica na observação. Os nomes das opções podem mudar um pouco conforme a versão do iOS.
         </p>
@@ -107,17 +107,17 @@ export default function IntegracaoIphone({ ativa, criado, usado, recentes, url, 
       <details className="passo-a-passo">
         <summary>Lançar falando com a Siri (Pix, dinheiro e entradas)</summary>
         <p className="muted">
-          Para o que o cartão não pega: tu fala <b>&quot;E aí Siri, gastei&quot;</b> e dita o gasto. Usa a mesma chave acima.
+          Para o que o cartão não pega: você fala <b>&quot;E aí Siri, gastei&quot;</b> e dita o gasto. Use a mesma chave acima.
         </p>
         <ol>
-          <li>No app <b>Atalhos</b>, aba <b>Atalhos</b>, toca em <b>+</b>. Renomeia o atalho para <b>Gastei</b> (é o nome que tu vai falar).</li>
-          <li>Adiciona a ação <b>Ditar Texto</b> (idioma Português).</li>
+          <li>No app <b>Atalhos</b>, aba <b>Atalhos</b>, toque em <b>+</b>. Renomeie o atalho para <b>Gastei</b> (é o nome que você vai falar).</li>
+          <li>Adicione a ação <b>Ditar Texto</b> (idioma Português).</li>
           <li>
-            Adiciona <b>Obter Conteúdo do URL</b> com o endereço abaixo, <b>Método</b> POST, o mesmo cabeçalho <code>Authorization</code> e, em <b>Corpo</b> JSON,
+            Adicione <b>Obter Conteúdo do URL</b> com o endereço abaixo, <b>Método</b> POST, o mesmo cabeçalho <code>Authorization</code> e, em <b>Corpo</b> JSON,
             um campo <code>texto</code> com a variável <b>Texto Ditado</b>.
           </li>
-          <li>Adiciona <b>Mostrar Notificação</b> com <b>Conteúdo do URL</b>.</li>
-          <li>Testa: &quot;E aí Siri, gastei&quot;, espera o sinal e fala o gasto.</li>
+          <li>Adicione <b>Mostrar Notificação</b> com <b>Conteúdo do URL</b>.</li>
+          <li>Teste: &quot;E aí Siri, gastei&quot;, espere o sinal e fale o gasto.</li>
         </ol>
         <Copiar rotulo="Endereço para a Siri" valor={url.replace("/transacao", "/lancar")} />
         <p className="muted">Exemplos que funcionam:</p>
@@ -134,20 +134,20 @@ export default function IntegracaoIphone({ ativa, criado, usado, recentes, url, 
         <summary>Como configurar no Android (MacroDroid)</summary>
         <p className="muted">
           No Android, um app de automação lê a notificação de compra do banco (&quot;Compra de R$ 32,90 aprovada em UBER...&quot;) e manda para cá. Também pega Pix
-          enviado e Pix recebido (vira entrada). Usa a mesma chave acima.
+          enviado e Pix recebido (vira entrada). Use a mesma chave acima.
         </p>
         <ol>
-          <li>Instala o <b>MacroDroid</b> (grátis na Play Store), abre e deixa ele <b>acessar as notificações</b> quando pedir.</li>
-          <li>Toca em <b>Adicionar macro</b>. Em <b>Gatilho</b>, escolhe <b>Notificação recebida</b> e marca os apps dos teus bancos (Nubank, Inter...).</li>
+          <li>Instale o <b>MacroDroid</b> (grátis na Play Store), abra e deixe ele <b>acessar as notificações</b> quando pedir.</li>
+          <li>Toque em <b>Adicionar macro</b>. Em <b>Gatilho</b>, escolha <b>Notificação recebida</b> e marque os apps dos seus bancos (Nubank, Inter...).</li>
           <li>
-            Em <b>Ação</b>, escolhe <b>Requisição HTTP</b>: método <b>POST</b>, o endereço abaixo e o cabeçalho <code>Authorization</code> com <code>Bearer </code> + tua
+            Em <b>Ação</b>, escolha <b>Requisição HTTP</b>: método <b>POST</b>, o endereço abaixo e o cabeçalho <code>Authorization</code> com <code>Bearer </code> + sua
             chave.
           </li>
           <li>
-            No <b>corpo</b> (JSON), cria os campos <code>titulo</code>, <code>texto</code> e <code>app</code> e, em cada um, escolhe pelo botão de variáveis o{" "}
+            No <b>corpo</b> (JSON), crie os campos <code>titulo</code>, <code>texto</code> e <code>app</code> e, em cada um, escolha pelo botão de variáveis o{" "}
             <b>título da notificação</b>, o <b>texto da notificação</b> e o <b>nome do app</b>.
           </li>
-          <li>Salva a macro (ex.: &quot;myControl&quot;). Na próxima compra, confere aqui embaixo em &quot;Últimas recebidas&quot;.</li>
+          <li>Salve a macro (ex.: &quot;myControl&quot;). Na próxima compra, confira aqui embaixo em &quot;Últimas recebidas&quot;.</li>
         </ol>
         <Copiar rotulo="Endereço para o Android" valor={url.replace("/transacao", "/notificacao")} />
         <p className="muted">

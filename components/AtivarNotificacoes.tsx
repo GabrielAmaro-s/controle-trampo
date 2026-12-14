@@ -76,11 +76,11 @@ export default function AtivarNotificacoes() {
       </p>
       {estado === "instalar" && (
         <p className="aviso">
-          No iPhone as notificações só funcionam com o myControl <b>na tela de início</b>: no Safari, toca em Compartilhar → Adicionar à Tela de Início, abre por lá e volta aqui.
+          No iPhone as notificações só funcionam com o myControl <b>na tela de início</b>: no Safari, toque em Compartilhar → Adicionar à Tela de Início, abra por lá e volte aqui.
         </p>
       )}
       {estado === "sem-suporte" && <p className="aviso">Este navegador não aceita notificações. No iPhone, precisa do iOS 16.4 ou mais novo e do app na tela de início.</p>}
-      {estado === "bloqueado" && <p className="aviso">As notificações foram bloqueadas. Libera em Ajustes → Notificações → myControl e volta aqui.</p>}
+      {estado === "bloqueado" && <p className="aviso">As notificações foram bloqueadas. Libere em Ajustes → Notificações → myControl e volte aqui.</p>}
       <div className="acoes">
         {estado === "desligado" && <button className="btn primario" onClick={ligar} disabled={ocupado}>{ocupado ? "Ligando..." : "Ativar notificações neste aparelho"}</button>}
         {estado === "ligado" && (

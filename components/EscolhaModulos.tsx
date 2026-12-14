@@ -13,7 +13,7 @@ export default function EscolhaModulos({ inicial = "ambos" }: { inicial?: Modulo
   const [m, setM] = useState<Modulos>(inicial);
   return (
     <div className="campo">
-      <span className="rotulo">O que tu quer controlar?</span>
+      <span className="rotulo">O que você quer organizar?</span>
       <div className="modulos" role="radiogroup">
         {OPCOES.map((o) => (
           <button type="button" role="radio" aria-checked={m === o.id} key={o.id} className={`modulo ${m === o.id ? "ativo" : ""}`} onClick={() => setM(o.id)}>

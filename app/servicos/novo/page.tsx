@@ -13,7 +13,7 @@ export default async function Novo({ searchParams }: { searchParams: Promise<{ o
   const [{ ok }, s, estoque] = await Promise.all([searchParams, sugestoes(u.id), listarEstoque(u.id)]);
   return (
     <Shell ativo="novo">
-      {ok && <p className="sucesso">Serviço salvo. Pode cadastrar o próximo.</p>}
+      {ok && <p className="sucesso">Serviço salvo! Pode cadastrar o próximo.</p>}
       <div className="cabecalho"><h1>Novo serviço</h1></div>
       <ServicoForm key={ok ?? "novo"} hoje={hoje()} {...s} estoque={estoque} />
     </Shell>

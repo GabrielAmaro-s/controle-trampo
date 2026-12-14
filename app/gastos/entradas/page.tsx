@@ -38,7 +38,7 @@ export default async function Entradas({ searchParams }: { searchParams: Promise
       <div className="cabecalho">
         <div>
           <h1>Entradas de {mesLongo(mes)}</h1>
-          <p className="muted">Salário, extras e tudo que entra no teu bolso.</p>
+          <p className="muted">Salário, extras e tudo o que entra no seu bolso.</p>
         </div>
         <div className="nav-mes">
           <Link className="btn pequeno" href={`/gastos/entradas?mes=${somaMes(mes, -1)}`}>← {mesCurto(somaMes(mes, -1))}</Link>
@@ -81,7 +81,7 @@ export default async function Entradas({ searchParams }: { searchParams: Promise
           {porTipo.size > 0 && <p className="muted pequeno-txt">{[...porTipo.entries()].sort((a, b) => b[1] - a[1]).map(([t, v]) => `${t} ${moeda(v)}`).join(" · ")}</p>}
         </div>
         {lista.length === 0 ? (
-          <p className="vazio">Nenhuma entrada neste mês.</p>
+          <p className="vazio">Nenhuma entrada neste mês ainda. Registre aqui seu salário, extras e o que mais entrar.</p>
         ) : (
           <ul className="lista-gastos">
             {lista.map((e) => (

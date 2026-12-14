@@ -13,7 +13,7 @@ export default async function NovoGasto({ searchParams }: { searchParams: Promis
   return (
     <Shell ativo="gastos">
       <SubNav ativo="novo" />
-      {ok && <p className="sucesso">Gasto salvo. Pode lançar o próximo.</p>}
+      {ok && <p className="sucesso">Gasto salvo! Pode lançar o próximo.</p>}
       <div className="cabecalho"><h1>Novo gasto</h1></div>
       <GastoForm key={ok ?? "novo"} hoje={hoje()} cartoes={cartoes} {...s} />
     </Shell>
