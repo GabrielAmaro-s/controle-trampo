@@ -43,7 +43,7 @@ export default function IntegracaoIphone({ ativa, criado, usado, recentes, url, 
   return (
     <section className="card integracao" id="iphone">
       <div className="card-topo">
-        <h2>Lançar sozinho pelo iPhone</h2>
+        <h2>Lançar sozinho pelo celular</h2>
         <span className={`tag ${ativa ? "ok" : "pend"}`}>{ativa ? "Ligado" : "Desligado"}</span>
       </div>
       <p className="muted mb">
@@ -127,6 +127,33 @@ export default function IntegracaoIphone({ ativa, criado, usado, recentes, url, 
           <li>&quot;fone 120 reais em 3x no Nubank&quot; (crédito, na fatura do cartão citado)</li>
           <li>&quot;recebi 500 de salário&quot; (vira <b>entrada</b>)</li>
         </ul>
+      </details>
+
+      <details className="passo-a-passo">
+        <summary>Como configurar no Android (MacroDroid)</summary>
+        <p className="muted">
+          No Android, um app de automação lê a notificação de compra do banco (&quot;Compra de R$ 32,90 aprovada em UBER...&quot;) e manda para cá. Também pega Pix
+          enviado e Pix recebido (vira entrada). Usa a mesma chave acima.
+        </p>
+        <ol>
+          <li>Instala o <b>MacroDroid</b> (grátis na Play Store), abre e deixa ele <b>acessar as notificações</b> quando pedir.</li>
+          <li>Toca em <b>Adicionar macro</b>. Em <b>Gatilho</b>, escolhe <b>Notificação recebida</b> e marca os apps dos teus bancos (Nubank, Inter...).</li>
+          <li>
+            Em <b>Ação</b>, escolhe <b>Requisição HTTP</b>: método <b>POST</b>, o endereço abaixo e o cabeçalho <code>Authorization</code> com <code>Bearer </code> + tua
+            chave.
+          </li>
+          <li>
+            No <b>corpo</b> (JSON), cria os campos <code>titulo</code>, <code>texto</code> e <code>app</code> e, em cada um, escolhe pelo botão de variáveis o{" "}
+            <b>título da notificação</b>, o <b>texto da notificação</b> e o <b>nome do app</b>.
+          </li>
+          <li>Salva a macro (ex.: &quot;myControl&quot;). Na próxima compra, confere aqui embaixo em &quot;Últimas recebidas&quot;.</li>
+        </ol>
+        <Copiar rotulo="Endereço para o Android" valor={url.replace("/transacao", "/notificacao")} />
+        <p className="muted">
+          Para lançar <b>Pix e dinheiro por voz</b> no Android: no MacroDroid, uma macro com gatilho <b>atalho na tela inicial</b>, ação <b>caixa de texto</b> (dita pelo
+          microfone do teclado) e a mesma Requisição HTTP para o endereço da Siri, com o campo <code>texto</code>. Os nomes das opções podem mudar um pouco conforme a
+          versão do MacroDroid.
+        </p>
       </details>
 
       {recentes.length > 0 && (

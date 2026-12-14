@@ -166,3 +166,24 @@ LIMIT 5`,
   );
   return { ativa: !!t, criado: t?.criado ?? null, usado: t?.usado ?? null, recentes };
 }
+
+/** Cartão ativo mais usado nos últimos 90 dias (ou o primeiro cadastrado). */
+export async function cartaoMaisUsado(uid: number) {
+  const [c] = await sql<{ id: number; nome: string }>(
+    `SELECT c.id,
+       c.nome
+FROM cartoes AS c
+LEFT JOIN gastos AS g
+       ON g.cartao_id = c.id
+      AND g.data > CURRENT_DATE - 90
+WHERE c.usuario_id = $1
+  AND c.ativo
+GROUP BY c.id,
+         c.nome
+ORDER BY COUNT(g.id) DESC,
+         c.id
+LIMIT 1`,
+    [uid],
+  );
+  return c ?? null;
+}
