@@ -67,7 +67,7 @@ export function ModulosForm({ atual }: { atual: Modulos }) {
   );
 }
 
-export function ReciboConfigForm({ d }: { d: { titulo: string; nome: string; documento: string; telefone: string; email: string; endereco: string; cidade: string; garantia_dias: number; garantia_texto: string } }) {
+export function ReciboConfigForm({ d }: { d: { titulo: string; nome: string; documento: string; telefone: string; email: string; endereco: string; cidade: string; garantia_dias: number; garantia_texto: string; pix?: string } }) {
   const [e, acao, env] = useActionState(salvarDadosRecibo, {});
   return (
     <form action={acao} className="form">
@@ -102,6 +102,10 @@ export function ReciboConfigForm({ d }: { d: { titulo: string; nome: string; doc
       <label>
         Endereço <span className="muted">(opcional)</span>
         <input name="endereco" defaultValue={d.endereco} placeholder="Rua, número, bairro" />
+      </label>
+      <label>
+        Chave Pix <span className="muted">(opcional, para cobrar com QR Code)</span>
+        <input name="pix" defaultValue={d.pix ?? ""} placeholder="CPF, CNPJ, e-mail, telefone (+55...) ou chave aleatória" autoComplete="off" />
       </label>
       <div className="grid-garantia">
         <label>

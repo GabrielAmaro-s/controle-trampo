@@ -18,6 +18,7 @@ export type DadosRecibo = {
     observacao: string | null;
   };
   extenso: string;
+  pix?: { qr: string; copiaCola: string; chave: string } | null;
 };
 
 const VERDE = "#0f766e";
@@ -43,7 +44,7 @@ const somaDias = (iso: string, n: number) => {
  * assim ela só é carregada depois de as fontes serem registradas (ver lib/pdf-fontes.ts).
  */
 export function criarReciboPdf(R: typeof ReactPdf) {
-  const { Document, Page, View, Text, StyleSheet, Svg, Rect, Path, Defs, LinearGradient, Stop, Font } = R;
+  const { Document, Page, View, Text, StyleSheet, Svg, Rect, Path, Defs, LinearGradient, Stop, Font, Image } = R;
   // sem hifenização automática: palavras só quebram inteiras
   Font.registerHyphenationCallback((palavra) => [palavra]);
 
@@ -74,6 +75,11 @@ const s = StyleSheet.create({
   selo: { alignSelf: "flex-start", fontFamily: "Helvetica-Bold", fontSize: 8.5, paddingVertical: 3, paddingHorizontal: 8, borderRadius: 10, marginTop: 4, letterSpacing: 0.5 },
   declaracao: { marginTop: 16, fontSize: 10.5, lineHeight: 1.55 },
   obs: { marginTop: 12, fontSize: 9.5, color: "#334155" },
+  pix: { marginTop: 16, flexDirection: "row", gap: 14, alignItems: "center", borderWidth: 1, borderColor: "#e2e8f0", borderRadius: 8, padding: 12 },
+  pixQr: { width: 96, height: 96 },
+  pixH: { fontFamily: "Helvetica-Bold", fontSize: 12, color: "#0f172a", marginBottom: 3 },
+  pixTxt: { fontSize: 9, color: "#334155", lineHeight: 1.45 },
+  pixCodigo: { fontSize: 6.5, color: "#64748b", marginTop: 5, lineHeight: 1.3 },
   garantia: { marginTop: 18, borderWidth: 1, borderColor: "#99f6e4", backgroundColor: "#f0fdfa", borderRadius: 8, padding: 12 },
   garantiaTitulo: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 4 },
   garantiaH: { fontFamily: "Helvetica-Bold", fontSize: 12, color: VERDE },
@@ -109,7 +115,7 @@ function MiniLogo() {
   );
 }
 
-function ReciboPdf({ numero, emissao, emissor, servico, extenso }: DadosRecibo) {
+function ReciboPdf({ numero, emissao, emissor, servico, extenso, pix }: DadosRecibo) {
   const num = String(numero).padStart(4, "0");
   const titulo = emissor.titulo.trim() || (servico.pago ? "RECIBO" : "COMPROVANTE");
   const tamTitulo = titulo.length <= 12 ? 20 : titulo.length <= 20 ? 16 : 13;
@@ -202,6 +208,18 @@ function ReciboPdf({ numero, emissao, emissor, servico, extenso }: DadosRecibo) 
         </Text>
 
         {servico.observacao ? <Text style={s.obs}>Observação: {servico.observacao}</Text> : null}
+
+        {pix ? (
+          <View style={s.pix} wrap={false}>
+            <Image src={pix.qr} style={s.pixQr} />
+            <View style={{ flex: 1 }}>
+              <Text style={s.pixH}>Pague com Pix</Text>
+              <Text style={s.pixTxt}>{`Abra o app do banco, escolha Pix e depois Ler QR Code. O valor de ${brl(servico.total)} já vem preenchido.`}</Text>
+              <Text style={[s.pixTxt, { marginTop: 4 }]}>Chave: {pix.chave}</Text>
+              <Text style={s.pixCodigo}>{pix.copiaCola.match(/.{1,72}/g)?.join("\n")}</Text>
+            </View>
+          </View>
+        ) : null}
 
         {emissor.garantia_dias > 0 ? (
           <View style={s.garantia} wrap={false}>

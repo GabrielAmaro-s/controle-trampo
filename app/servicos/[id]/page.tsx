@@ -6,7 +6,10 @@ import BotaoExcluir from "@/components/BotaoExcluir";
 import { exigirUsuario } from "@/lib/auth";
 import { sql, SELECT_SERVICO, type Servico } from "@/lib/db";
 import { sugestoes } from "@/lib/sugestoes";
-import { hoje } from "@/lib/format";
+import { hoje, moeda } from "@/lib/format";
+import CobrarPix from "@/components/CobrarPix";
+import { dadosEmissor } from "@/lib/recibo";
+import { payloadPix, qrSvg, normalizarChave } from "@/lib/pix";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +25,14 @@ export default async function Editar({ params, searchParams }: { params: Promise
   ]);
   if (!servico) notFound();
   const pdf = `/api/recibo/${servico.id}`;
+  let pix: { svg: string; copiaCola: string; chave: string } | null = null;
+  let semChavePix = false;
+  if (!servico.pago && servico.total > 0) {
+    const em = await dadosEmissor(u.id, u.nome ?? null);
+    const copiaCola = em.pix ? payloadPix({ chave: em.pix, nome: em.nome, cidade: em.cidade, valor: servico.total, referencia: `SERV${servico.id}` }) : null;
+    if (copiaCola) pix = { svg: await qrSvg(copiaCola), copiaCola, chave: normalizarChave(em.pix) ?? em.pix };
+    else semChavePix = true;
+  }
   return (
     <Shell ativo="servicos">
       {recibo && (
@@ -43,6 +54,12 @@ export default async function Editar({ params, searchParams }: { params: Promise
       {cfg.length === 0 && (
         <p className="aviso">
           Antes do primeiro recibo, preenche teu nome, CPF/CNPJ e telefone em <Link href="/conta#recibo" className="sublinhado">Minha conta → Dados do recibo</Link>.
+        </p>
+      )}
+      {pix && <CobrarPix svg={pix.svg} copiaCola={pix.copiaCola} chave={pix.chave} valor={moeda(servico.total)} />}
+      {semChavePix && (
+        <p className="muted pequeno-txt">
+          Dica: cadastra tua chave Pix em <Link href="/conta#recibo" className="sublinhado">Minha conta → Dados do recibo</Link> para cobrar com QR Code.
         </p>
       )}
       <ServicoForm servico={servico} hoje={hoje()} {...s} />
