@@ -6,7 +6,7 @@ import { IcUsuario } from "@/components/Icones";
 import { usuarioAtual } from "@/lib/auth";
 import { usaPessoal, usaProfissional, inicioDe } from "@/lib/jwt";
 
-type Aba = "inicio" | "servicos" | "relatorios" | "novo" | "gastos" | "suprimentos" | "conta";
+type Aba = "inicio" | "servicos" | "clientes" | "relatorios" | "novo" | "gastos" | "suprimentos" | "conta";
 
 export default async function Shell({ ativo, children }: { ativo: Aba; children: React.ReactNode }) {
   const u = await usuarioAtual();
@@ -36,6 +36,7 @@ export default async function Shell({ ativo, children }: { ativo: Aba; children:
           <nav>
             {pro && item("/", "inicio", "Início")}
             {pro && item("/servicos", "servicos", "Serviços")}
+            {pro && item("/clientes", "clientes", "Clientes")}
             {pro && item("/relatorios", "relatorios", "Relatórios")}
             {pro && item("/suprimentos", "suprimentos", "Suprimentos")}
             {pes && item("/gastos", "gastos", pro ? "Gastos pessoais" : "Painel")}
