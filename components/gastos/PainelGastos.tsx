@@ -192,7 +192,7 @@ export default function PainelGastos(p: Props) {
               <span className="muted">Reserva de emergência</span>
               <strong>{p.reserva.existe ? brl.format(p.reserva.saldo) : "Começar"}</strong>
               <span className="muted">
-                {p.reserva.existe ? <>rendeu <b className="pos">{brl.format(p.reserva.rendeuMes)}</b> este mês</> : "registra quanto tu tem guardado"}
+                {p.reserva.existe ? <>rendeu <b className="pos">{brl.format(p.reserva.rendeuMes)}</b> este mês</> : "registre quanto você tem guardado"}
               </span>
             </Link>
           )}
@@ -237,7 +237,7 @@ export default function PainelGastos(p: Props) {
             </span>
           </div>
           {categorias.length === 0 ? (
-            <p className="vazio">Nenhum gasto neste mês.</p>
+            <p className="vazio">Nenhum gasto neste mês ainda. Quando você lançar o primeiro, ele aparece aqui.</p>
           ) : (
             <ul className="hbarras">
               {categorias.map((c) => {
@@ -275,7 +275,7 @@ export default function PainelGastos(p: Props) {
             {categoria && <span className="muted pequeno-txt">só {categoria}</span>}
           </div>
           {formas.length === 0 ? (
-            <p className="vazio">Nada por aqui.</p>
+            <p className="vazio">Nada por aqui ainda.</p>
           ) : (
             <ul className="hbarras">
               {formas.map((f) => (
@@ -323,7 +323,7 @@ export default function PainelGastos(p: Props) {
 }
 
 export function ListaGastos({ itens, dataCompra = false, mostrarOrigem = false }: { itens: Lancamento[]; dataCompra?: boolean; mostrarOrigem?: boolean }) {
-  if (!itens.length) return <p className="vazio">Nenhum lançamento.</p>;
+  if (!itens.length) return <p className="vazio">Nenhum lançamento por enquanto.</p>;
   return (
     <ul className="lista-gastos">
       {itens.map((l) => (

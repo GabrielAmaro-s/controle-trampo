@@ -19,13 +19,13 @@ export default async function Limites() {
       <div className="cabecalho">
         <div>
           <h1>Limites por categoria</h1>
-          <p className="muted">Define quanto quer gastar por mês em cada categoria. O painel mostra uma barra e avisa a partir de 80%.</p>
+          <p className="muted">Defina quanto você quer gastar por mês em cada categoria. O painel mostra uma barra e avisa a partir de 80%.</p>
         </div>
       </div>
       <LimitesMes uid={u.id} mes={h.slice(0, 7)} hoje={h} />
       <section className="card">
         <h2>Limites</h2>
-        <p className="muted">A média dos últimos 3 meses ajuda a escolher um valor realista. Deixa vazio para não ter limite.</p>
+        <p className="muted">A média dos últimos 3 meses ajuda a escolher um valor realista. Deixe vazio para não ter limite.</p>
         <LimitesForm categorias={CATEGORIAS} limites={limites} medias={medias} />
       </section>
     </Shell>

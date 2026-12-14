@@ -32,7 +32,7 @@ export const MODELOS = [
     id: "pronto",
     nome: "Pronto para retirar",
     texto: (d: DadosMensagem) =>
-      `Oi ${primeiro(d.cliente)}! ${d.equipamento ? `Teu ${d.equipamento} já está pronto` : "Teu serviço já está pronto"} pra retirar. ✅\n${d.descricao}\nTotal: ${brl.format(d.total)}${d.pix ? `\n\nSe preferir, paga por Pix (copia e cola):\n${d.pix}` : ""}${assina(d)}`,
+      `Oi ${primeiro(d.cliente)}! ${d.equipamento ? `Seu ${d.equipamento} já está pronto` : "Seu serviço já está pronto"} pra retirar. ✅\n${d.descricao}\nTotal: ${brl.format(d.total)}${d.pix ? `\n\nSe preferir, paga por Pix (copia e cola):\n${d.pix}` : ""}${assina(d)}`,
   },
   {
     id: "orcamento",

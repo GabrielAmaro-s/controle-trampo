@@ -37,7 +37,7 @@ export default async function Orcamentos({ searchParams }: { searchParams: Promi
 
       <section className="card">
         {lista.length === 0 ? (
-          <p className="vazio">Nenhum orçamento ainda. Cria um, manda o PDF pro cliente e, quando ele aprovar, vira serviço com um toque.</p>
+          <p className="vazio">Nenhum orçamento ainda. Crie um, mande o PDF para o cliente e, quando ele aprovar, vira serviço com um toque.</p>
         ) : (
           <ul className="lista-orc">
             {lista.map((o) => (

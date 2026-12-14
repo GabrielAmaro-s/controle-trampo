@@ -11,7 +11,7 @@ const texto = (v: FormDataEntryValue | null) => String(v ?? "").trim();
 export async function criarItem(_: unknown, form: FormData): Promise<{ erro?: string; ok?: string }> {
   const u = await exigirUsuario("profissional");
   const nome = texto(form.get("nome"));
-  if (!nome) return { erro: "Dá um nome para a peça." };
+  if (!nome) return { erro: "Dê um nome para a peça." };
   const qtd = Math.max(0, Math.round(numero(form.get("quantidade"))));
   const custo = numero(form.get("custo"));
   const minimo = Math.max(0, Math.round(numero(form.get("minimo"))));

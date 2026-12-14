@@ -74,14 +74,14 @@ export default async function Editar({ params, searchParams }: { params: Promise
       </div>
       {cfg.length === 0 && (
         <p className="aviso">
-          Antes do primeiro recibo, preenche teu nome, CPF/CNPJ e telefone em <Link href="/conta#recibo" className="sublinhado">Minha conta → Dados do recibo</Link>.
+          Antes do primeiro recibo, preencha seu nome, CPF/CNPJ e telefone em <Link href="/conta#recibo" className="sublinhado">Minha conta → Dados do recibo</Link>.
         </p>
       )}
       <PainelStatus id={servico.id} status={servico.status} acompanhamento={servico.acompanhamento} origem={origem} cliente={servico.cliente} equipamento={servico.equipamento} />
       {pix && <CobrarPix svg={pix.svg} copiaCola={pix.copiaCola} chave={pix.chave} valor={moeda(servico.total)} />}
       {semChavePix && (
         <p className="muted pequeno-txt">
-          Dica: cadastra tua chave Pix em <Link href="/conta#recibo" className="sublinhado">Minha conta → Dados do recibo</Link> para cobrar com QR Code.
+          Dica: cadastre sua chave Pix em <Link href="/conta#recibo" className="sublinhado">Minha conta → Dados do recibo</Link> para cobrar com QR Code.
         </p>
       )}
       <AvisoWhatsapp telefone={servico.telefone} dados={dadosMsg} padrao={modeloPadrao} />

@@ -13,7 +13,7 @@ export default function PainelStatus({ id, status, acompanhamento, origem, clien
 
   async function compartilhar() {
     if (!link) return;
-    const texto = `Oi ${cliente.split(" ")[0]}! Acompanha por aqui o andamento ${equipamento ? `do teu ${equipamento}` : "do teu serviço"}:`;
+    const texto = `Oi ${cliente.split(" ")[0]}! Acompanhe por aqui o andamento ${equipamento ? `do seu ${equipamento}` : "do seu serviço"}:`;
     try {
       if (navigator.share) await navigator.share({ title: "Acompanhar serviço", text: texto, url: link });
       else {
@@ -63,7 +63,7 @@ export default function PainelStatus({ id, status, acompanhamento, origem, clien
         ) : (
           <form action={gerarAcompanhamento} className="acompanhar-gerar">
             <input type="hidden" name="id" value={id} />
-            <p className="muted">Gera um link para o cliente acompanhar o serviço pelo celular.</p>
+            <p className="muted">Gere um link para o cliente acompanhar o serviço pelo celular.</p>
             <button className="btn">Criar link para o cliente</button>
           </form>
         )}

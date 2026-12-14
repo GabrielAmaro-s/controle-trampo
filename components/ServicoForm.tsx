@@ -173,7 +173,7 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
           </label>
         </div>
         <p className="dica">
-          Preenche custo e porcentagem que o valor sai sozinho. Se mudar o valor final, a porcentagem se ajusta.
+          Preencha o custo e a porcentagem que o valor sai sozinho. Se mudar o valor final, a porcentagem se ajusta.
           {parse(custo) > 0 && (
             <>
               {" "}Ganho na peça: <b className={resumo.ganhoPeca < 0 ? "neg" : "pos"}>{brl.format(resumo.ganhoPeca)}</b>

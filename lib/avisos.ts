@@ -24,7 +24,7 @@ export async function avisosDoDia(uid: number, modulos: Modulos, h = hoje()): Pr
       if (fechada > 0.009)
         out.push({
           titulo: faltaVencer === 0 ? `Fatura do ${c.nome} vence hoje` : `Fatura do ${c.nome} vence em 2 dias`,
-          corpo: `Valor: ${moeda(fechada)}. Depois de pagar, marca como paga no myControl.`,
+          corpo: `Valor: ${moeda(fechada)}. Depois de pagar, marque como paga no myControl.`,
           url: "/gastos/cartoes",
           chave: `vence:${c.id}:${anterior}:${faltaVencer}`,
         });
@@ -33,7 +33,7 @@ export async function avisosDoDia(uid: number, modulos: Modulos, h = hoje()): Pr
     const { situacaoContas } = await import("@/lib/contas-fixas");
     for (const p of await situacaoContas(uid))
       if (!p.lancada && !p.conta.automatico && diffDias(h, p.vencimento) === 1)
-        out.push({ titulo: `${p.conta.descricao} vence amanhã`, corpo: `Valor de referência: ${moeda(p.conta.valor)}. Depois de pagar, toca em "Paguei" no painel.`, url: "/gastos", chave: `conta:${p.conta.id}:${p.mes}` });
+        out.push({ titulo: `${p.conta.descricao} vence amanhã`, corpo: `Valor de referência: ${moeda(p.conta.valor)}. Depois de pagar, toque em "Paguei" no painel.`, url: "/gastos", chave: `conta:${p.conta.id}:${p.mes}` });
 
     // limite estourado ou acima de 80% (um aviso de cada por categoria no mês)
     const { usoDosLimites } = await import("@/lib/limites");
@@ -52,7 +52,7 @@ WHERE usuario_id = $1
   AND data BETWEEN $2 AND $3`,
         [uid, de, h],
       );
-      if (s.qtd > 0) out.push({ titulo: "Resumo da semana", corpo: `Tu gastou ${moeda(s.total)} em ${s.qtd} lançamento${s.qtd === 1 ? "" : "s"} nos últimos 7 dias.`, url: "/gastos", chave: `semana:${h}` });
+      if (s.qtd > 0) out.push({ titulo: "Resumo da semana", corpo: `Você gastou ${moeda(s.total)} em ${s.qtd} lançamento${s.qtd === 1 ? "" : "s"} nos últimos 7 dias.`, url: "/gastos", chave: `semana:${h}` });
     }
   }
 

@@ -29,7 +29,7 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <Shell ativo="conta">
-      {ok === "modulos" && <p className="sucesso">Pronto, o menu já mostra o que tu escolheu.</p>}
+      {ok === "modulos" && <p className="sucesso">Pronto! O menu já mostra o que você escolheu.</p>}
       {ok === "sessoes" && <p className="sucesso">Todos os outros aparelhos foram desconectados.</p>}
       <div className="cabecalho">
         <div>
@@ -39,14 +39,14 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
       </div>
 
       {!u.email.includes("@") && (
-        <p className="aviso">Tu ainda entra com o usuário <b>{u.email}</b>. Cadastra teu e-mail abaixo para entrar com ele daqui pra frente.</p>
+        <p className="aviso">Você ainda entra com o usuário <b>{u.email}</b>. Cadastre seu e-mail abaixo para entrar com ele daqui pra frente.</p>
       )}
 
       <AtivarNotificacoes />
       <EscolhaTema />
 
       <section className="card">
-        <h2>O que tu usa</h2>
+        <h2>O que você usa</h2>
         <ModulosForm atual={u.modulos} />
       </section>
 
@@ -70,7 +70,7 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
 
       <section className="card">
         <h2>Sessões</h2>
-        <p className="muted">O login dura 30 dias em cada aparelho. Se tu entrou em algum lugar que não devia, desconecta todos os outros.</p>
+        <p className="muted">O login dura 30 dias em cada aparelho. Se você entrou em algum aparelho que não é seu, desconecte todos os outros.</p>
         <form action={sairDeTodos}>
           <button className="btn">Sair de todos os outros aparelhos</button>
         </form>
@@ -86,7 +86,7 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
           </div>
           <p className="muted">
             Cadastro de novas contas: <b className={aberto ? "pos" : ""}>{aberto ? "aberto" : "fechado"}</b>.
-            {aberto ? " Qualquer pessoa com o link /cadastro pode criar conta." : " Abre quando quiser liberar para alguém e fecha depois."}
+            {aberto ? " Qualquer pessoa com o link /cadastro pode criar conta." : " Abra quando quiser liberar para alguém e feche depois."}
           </p>
           <table className="tabela simples">
             <thead><tr><th>Conta</th><th>Usa</th><th className="num">Desde</th></tr></thead>
@@ -101,7 +101,7 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
       )}
       <section className="card" id="backup">
         <h2>Backup</h2>
-        <p className="muted mb">Baixa tudo o que tu lançou numa planilha do Excel (uma aba para cada parte: serviços, gastos, entradas, reserva...). Abre também no Google Planilhas e no Numbers.</p>
+        <p className="muted mb">Baixe tudo o que você lançou numa planilha do Excel (uma aba para cada parte: serviços, gastos, entradas, reserva...). Ela também abre no Google Planilhas e no Numbers.</p>
         <a href="/api/backup" className="btn">⬇ Baixar backup (Excel)</a>
       </section>
     </Shell>

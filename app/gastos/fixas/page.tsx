@@ -29,9 +29,9 @@ export default async function ContasFixas() {
       </div>
       <ContasDoMes uid={u.id} />
       <section className="card">
-        <h2>Tuas contas</h2>
+        <h2>Suas contas</h2>
         {contas.length === 0 ? (
-          <p className="vazio">Nenhuma conta fixa. Cadastra abaixo luz, água, internet, aluguel, academia, streaming...</p>
+          <p className="vazio">Nenhuma conta fixa ainda. Cadastre abaixo luz, água, internet, aluguel, academia, streaming...</p>
         ) : (
           <ul className="lista-fixas">
             {contas.map((c) => (

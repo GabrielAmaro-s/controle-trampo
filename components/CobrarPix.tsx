@@ -10,7 +10,7 @@ export default function CobrarPix({ svg, copiaCola, valor, chave }: { svg: strin
       <div className="pix-info">
         <h2>Cobrar por Pix</h2>
         <p className="muted">
-          O cliente lê o QR Code no app do banco e o valor de <b>{valor}</b> já vem preenchido. Ou manda o código copia e cola.
+          O cliente lê o QR Code no app do banco e o valor de <b>{valor}</b> já vem preenchido. Ou mande o código copia e cola.
         </p>
         <p className="muted pequeno-txt">Chave: {chave}</p>
         <button

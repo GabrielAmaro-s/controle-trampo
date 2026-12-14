@@ -46,15 +46,15 @@ export async function POST(req: NextRequest) {
   const auth = req.headers.get("authorization");
   const chave = auth?.replace(/^Bearer\s+/i, "") || req.headers.get("x-chave") || (typeof corpo.chave === "string" ? corpo.chave : null);
   const u = await usuarioDaChave(chave);
-  if (!u) return resposta(401, "Chave inválida. Gera uma nova em Cartões e faturas no myControl.");
-  if (!usaPessoal(u.modulos as "pessoal" | "profissional" | "ambos")) return resposta(403, "Tua conta não usa o controle pessoal.");
+  if (!u) return resposta(401, "Chave inválida. Gere uma nova em Cartões e faturas no myControl.");
+  if (!usaPessoal(u.modulos as "pessoal" | "profissional" | "ambos")) return resposta(403, "Sua conta não usa o controle pessoal.");
 
   const vazio = (v: unknown) => v == null || (typeof v === "string" && !v.trim());
   if (vazio(corpo.valor) && vazio(corpo.estabelecimento) && vazio(corpo.cartao))
-    return resposta(200, "Conexão OK! A chave funciona. As compras vão chegar quando tu pagar com o iPhone.");
+    return resposta(200, "Conexão OK! A chave funciona. As compras vão chegar quando você pagar com o iPhone.");
 
   const digitado = campoDigitado(corpo);
-  if (digitado) return resposta(400, `O campo ${digitado} chegou como texto digitado. No atalho, apaga e escolhe a variável da lista.`);
+  if (digitado) return resposta(400, `O campo ${digitado} chegou como texto digitado. No atalho, apague e escolha a variável da lista.`);
 
   const r = await registrarTransacao(u.id, corpo);
   if ("erro" in r) return resposta(400, r.erro);

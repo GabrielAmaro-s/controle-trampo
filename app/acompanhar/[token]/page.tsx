@@ -56,7 +56,7 @@ WHERE s.acompanhamento = $1`,
       <div className="publico-card">
         <div className="publico-topo">
           {em.titulo || em.nome ? <h1>{em.titulo || em.nome}</h1> : <Marca tamanho={28} />}
-          <p className="muted">Olá, {s.cliente.split(" ")[0]}! Aqui está a situação do teu serviço.</p>
+          <p className="muted">Olá, {s.cliente.split(" ")[0]}! Aqui está a situação do seu serviço.</p>
         </div>
 
         <div className="publico-servico">

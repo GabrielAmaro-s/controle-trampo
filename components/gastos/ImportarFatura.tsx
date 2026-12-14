@@ -37,7 +37,7 @@ export default function ImportarFatura({ cartoes, categorias }: { cartoes: { id:
   return (
     <>
       <section className="card">
-        <h2>1. Escolhe o arquivo</h2>
+        <h2>1. Escolha o arquivo</h2>
         <p className="muted">
           Aceita o CSV da fatura ou do extrato do Nubank, CSV de outros bancos (com colunas de data, descrição e valor) e OFX. No app ou site do banco, procura a opção de exportar a fatura ou o extrato em CSV ou OFX.
         </p>
@@ -51,7 +51,7 @@ export default function ImportarFatura({ cartoes, categorias }: { cartoes: { id:
       {previa.linhas && (
         <section className="card">
           <div className="card-topo">
-            <h2>2. Confere e importa</h2>
+            <h2>2. Confira e importe</h2>
             <span className="muted">{previa.formato}</span>
           </div>
           <p className="muted">

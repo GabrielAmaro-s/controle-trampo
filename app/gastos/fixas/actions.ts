@@ -15,11 +15,11 @@ export async function salvarConta(_: unknown, form: FormData): Promise<{ erro?: 
   const descricao = texto(form.get("descricao"));
   const valor = numero(form.get("valor"));
   const dia = Math.round(numero(form.get("dia")));
-  if (!descricao) return { erro: "Dá um nome para a conta (ex.: Luz, Internet, Netflix)." };
+  if (!descricao) return { erro: "Dê um nome para a conta (ex.: Luz, Internet, Netflix)." };
   if (!(dia >= 1 && dia <= 31)) return { erro: "Dia do vencimento: de 1 a 31." };
   const forma = FORMAS.some((f) => f.id === form.get("forma")) ? String(form.get("forma")) : "pix";
   const cartao = forma === "credito" ? Number(form.get("cartao_id")) || null : null;
-  if (forma === "credito" && !cartao) return { erro: "Escolhe o cartão em que a conta é cobrada." };
+  if (forma === "credito" && !cartao) return { erro: "Escolha o cartão em que a conta é cobrada." };
   const v = [u.id, descricao, texto(form.get("categoria")) || "Contas da casa", valor, dia, forma, cartao, form.get("automatico") === "on"];
   if (id) {
     await sql(

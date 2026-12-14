@@ -59,8 +59,8 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
           <Link className="sublinhado" href={`/servicos?status=pendente&de=${p.de}&ate=${p.ate}`}>Ver quem deve</Link>
         </>,
       );
-    if (t.pecas_custo > 0) dicas.push(`Nas peças tu gastou ${moeda(t.pecas_custo)} e cobrou ${moeda(t.pecas_venda)}, um acréscimo médio de ${porcento(margemPecas)}.`);
-    if (t.lucro > 0) dicas.push(`${porcento(pctMaoObra)} do teu ganho veio da mão de obra e ${porcento(100 - pctMaoObra)} da revenda de peças.`);
+    if (t.pecas_custo > 0) dicas.push(`Nas peças você gastou ${moeda(t.pecas_custo)} e cobrou ${moeda(t.pecas_venda)}, um acréscimo médio de ${porcento(margemPecas)}.`);
+    if (t.lucro > 0) dicas.push(`${porcento(pctMaoObra)} do seu ganho veio da mão de obra e ${porcento(100 - pctMaoObra)} da revenda de peças.`);
     if (servicos[0]) dicas.push(`O serviço que mais deu lucro foi "${servicos[0].descricao}" (${moeda(servicos[0].lucro)} em ${servicos[0].qtd}x).`);
     if (desp > 0)
       dicas.push(`Suprimentos da empresa somaram ${moeda(desp)}, ${porcento(t.lucro > 0 ? (desp / t.lucro) * 100 : 0)} do lucro dos serviços.`);
@@ -106,7 +106,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
         <div className="kpi">
           <span>Margem real</span>
           <strong>{porcento(margem)}</strong>
-          <span className="var neutro">do que entrou, ficou contigo</span>
+          <span className="var neutro">do que entrou, ficou com você</span>
         </div>
         <div className="kpi">
           <span>Serviços</span>
@@ -141,7 +141,7 @@ export default async function Relatorios({ searchParams }: { searchParams: Promi
 
         <section className="card">
           <h2>O que dá para melhorar</h2>
-          {dicas.length ? <ul className="dicas">{dicas.map((d, i) => <li key={i}>{d}</li>)}</ul> : <p className="vazio">Sem dados no período.</p>}
+          {dicas.length ? <ul className="dicas">{dicas.map((d, i) => <li key={i}>{d}</li>)}</ul> : <p className="vazio">Ainda não há dados nesse período.</p>}
         </section>
       </div>
 

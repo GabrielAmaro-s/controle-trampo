@@ -15,7 +15,7 @@ export default function AvisoWhatsapp({ telefone, dados, padrao }: { telefone: s
         {numero && <span className="muted">WhatsApp {telefone}</span>}
       </div>
       {!numero ? (
-        <p className="muted">Preenche o <b>WhatsApp do cliente</b> no formulário abaixo e salva para mandar mensagens prontas.</p>
+        <p className="muted">Preencha o <b>WhatsApp do cliente</b> no formulário abaixo e salve para mandar mensagens prontas.</p>
       ) : (
         <>
           <div className="chips">

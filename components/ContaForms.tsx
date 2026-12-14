@@ -22,7 +22,7 @@ export function PerfilForm({ nome, email }: { nome: string | null; email: string
         </label>
         <label>
           E-mail (usado para entrar)
-          <input type="email" name="email" defaultValue={email.includes("@") ? email : ""} placeholder={email.includes("@") ? "" : "teu@email.com"} required autoComplete="email" />
+          <input type="email" name="email" defaultValue={email.includes("@") ? email : ""} placeholder={email.includes("@") ? "" : "seu@email.com"} required autoComplete="email" />
         </label>
       </div>
       <Msg e={e} />
@@ -60,7 +60,7 @@ export function ModulosForm({ atual }: { atual: Modulos }) {
   return (
     <form action={acao} className="form">
       <EscolhaModulos inicial={atual} />
-      <p className="dica">Trocar não apaga nada: o que tu já lançou só fica escondido e volta se tu ativar de novo.</p>
+      <p className="dica">Trocar não apaga nada: o que você já lançou só fica escondido e volta se você ativar de novo.</p>
       <Msg e={e} />
       <div className="acoes"><button className="btn primario" disabled={env}>Salvar escolha</button></div>
     </form>
@@ -117,7 +117,7 @@ export function ReciboConfigForm({ d }: { d: { titulo: string; nome: string; doc
           <textarea name="garantia_texto" rows={3} defaultValue={d.garantia_texto} />
         </label>
       </div>
-      <p className="dica">Coloca 0 dias para o recibo sair sem garantia.</p>
+      <p className="dica">Coloque 0 dias para o recibo sair sem garantia.</p>
       <Msg e={e} />
       <div className="acoes"><button className="btn primario" disabled={env}>Salvar dados do recibo</button></div>
     </form>

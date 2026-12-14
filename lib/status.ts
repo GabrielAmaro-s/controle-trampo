@@ -1,6 +1,6 @@
 /** Etapas de um serviço na bancada, na ordem em que acontecem. */
 export const ETAPAS = [
-  { id: "recebido", nome: "Recebido", curto: "Recebido", cliente: "Recebemos teu equipamento" },
+  { id: "recebido", nome: "Recebido", curto: "Recebido", cliente: "Recebemos seu equipamento" },
   { id: "analise", nome: "Em análise", curto: "Análise", cliente: "Estamos analisando o problema" },
   { id: "aguardando", nome: "Aguardando peça", curto: "Aguard. peça", cliente: "Aguardando a chegada da peça" },
   { id: "pronto", nome: "Pronto para retirar", curto: "Pronto", cliente: "Pronto! Já pode retirar" },

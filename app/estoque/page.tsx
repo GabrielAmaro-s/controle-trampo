@@ -32,7 +32,7 @@ export default async function Estoque() {
       <section className="card">
         <h2>Peças</h2>
         {itens.length === 0 ? (
-          <p className="vazio">Nenhuma peça ainda. Cadastra abaixo as que tu costuma ter guardadas (SSD, memória, fonte, pasta térmica...).</p>
+          <p className="vazio">Nenhuma peça ainda. Cadastre abaixo as que você costuma ter guardadas (SSD, memória, fonte, pasta térmica...).</p>
         ) : (
           <ul className="lista-estoque">
             {itens.map((i) => (

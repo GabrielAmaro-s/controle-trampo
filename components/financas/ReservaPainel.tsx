@@ -62,7 +62,7 @@ export default function ReservaPainel({ movimentos, taxas, pct, isento, hoje }: 
             <h2>Evolução da reserva</h2>
             <span className="legenda">
               <span><i className="l-atual" /> Saldo</span>
-              <span><i className="l-anterior" /> Quanto tu colocou</span>
+              <span><i className="l-anterior" /> Quanto você colocou</span>
             </span>
           </div>
           <Evolucao serie={r.serie} />
@@ -75,7 +75,7 @@ export default function ReservaPainel({ movimentos, taxas, pct, isento, hoje }: 
           <MovimentoForm hoje={hoje} saldo={r.saldoBruto} />
           <h2 className="mt">Movimentações</h2>
           {movimentos.length === 0 ? (
-            <p className="vazio">Nenhum aporte ainda. Registra o valor que já está guardado, com a data em que tu aplicou.</p>
+            <p className="vazio">Nenhum aporte ainda. Registre o valor que você já tem guardado, com a data em que aplicou.</p>
           ) : (
             <ul className="lista-mov">
               {[...movimentos].reverse().map((m) => (
@@ -99,7 +99,7 @@ export default function ReservaPainel({ movimentos, taxas, pct, isento, hoje }: 
         <section className="card">
           <h2>Rendimento mês a mês</h2>
           {meses.length === 0 ? (
-            <p className="vazio">Ainda sem rendimento.</p>
+            <p className="vazio">Ainda sem rendimento. Ele aparece assim que você registrar o primeiro aporte.</p>
           ) : (
             <table className="tabela simples">
               <thead><tr><th>Mês</th><th className="num">Rendeu (bruto)</th></tr></thead>
@@ -182,7 +182,7 @@ function Simulador({ saldo, taxa, pct }: { saldo: number; taxa: number; pct: num
       {fim && (
         <>
           <p className="sim-res">
-            Em {meses} {meses === 1 ? "mês" : "meses"} tu teria <b>{brl.format(fim.saldo)}</b>: {brl.format(saldo)} de hoje + {brl.format(fim.aportado)} guardados + <b className="pos">{brl.format(rendimento)}</b> de rendimento (bruto).
+            Em {meses} {meses === 1 ? "mês" : "meses"} você teria <b>{brl.format(fim.saldo)}</b>: {brl.format(saldo)} de hoje + {brl.format(fim.aportado)} guardados + <b className="pos">{brl.format(rendimento)}</b> de rendimento (bruto).
           </p>
           <div className="sim-barras" aria-hidden>
             {proj.map((p) => (
@@ -220,7 +220,7 @@ function TaxasCdi({ taxas, hoje }: { taxas: Taxa[]; hoje: string }) {
   return (
     <div>
       <p className="rotulo">CDI ao ano</p>
-      <p className="dica">Quando o Copom mudar a Selic, adiciona a nova taxa a partir da data em que passou a valer. O cálculo usa a taxa certa em cada período.</p>
+      <p className="dica">Quando o Copom mudar a Selic, adicione a nova taxa a partir da data em que passou a valer. O cálculo usa a taxa certa em cada período.</p>
       <ul className="lista-taxas">
         {[...taxas].reverse().map((t) => (
           <li key={t.desde}>

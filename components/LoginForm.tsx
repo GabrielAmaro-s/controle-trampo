@@ -10,7 +10,8 @@ export default function LoginForm({ cadastroAberto }: { cadastroAberto: boolean 
   return (
     <form action={acao} className="card">
       <div className="auth-marca"><Marca tamanho={44} escuro={false} /></div>
-      <h1>Entrar</h1>
+      <h1>Que bom ver você</h1>
+      <p className="sub">Entre com seu e-mail e senha para continuar.</p>
       <label>
         E-mail
         <input
@@ -32,7 +33,7 @@ export default function LoginForm({ cadastroAberto }: { cadastroAberto: boolean 
       <button className="btn primario" disabled={enviando}>{enviando ? "Entrando..." : "Entrar"}</button>
       {cadastroAberto && (
         <p className="rodape">
-          Não tem conta? <Link href="/cadastro">Criar conta</Link>
+          Ainda não tem conta? <Link href="/cadastro">Crie a sua gratuitamente</Link>
         </p>
       )}
     </form>

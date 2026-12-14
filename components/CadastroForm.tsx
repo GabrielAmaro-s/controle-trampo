@@ -11,7 +11,8 @@ export default function CadastroForm() {
   return (
     <form action={acao} className="card largo">
       <div className="auth-marca"><Marca tamanho={44} escuro={false} /></div>
-      <h1>Criar conta</h1>
+      <h1>Crie sua conta</h1>
+      <p className="sub">Leva menos de um minuto. Depois é só começar a organizar tudo.</p>
       <EscolhaModulos inicial={(estado?.modulos as "pessoal" | "profissional" | "ambos") || "ambos"} key={`m${estado?.tentativa ?? 0}`} />
       <label>
         Nome <span className="muted">(opcional)</span>
@@ -31,11 +32,11 @@ export default function CadastroForm() {
           <input type="password" name="confirmar" required minLength={8} autoComplete="new-password" />
         </label>
       </div>
-      <p className="dica">Mínimo de 8 caracteres. Dá para mudar o que tu usa depois, em Minha conta.</p>
+      <p className="dica">Use pelo menos 8 caracteres. Você pode mudar o que usa quando quiser, em Minha conta.</p>
       {estado?.erro && <p className="erro">{estado.erro}</p>}
-      <button className="btn primario" disabled={enviando}>{enviando ? "Criando..." : "Criar conta"}</button>
+      <button className="btn primario" disabled={enviando}>{enviando ? "Criando sua conta..." : "Criar minha conta"}</button>
       <p className="rodape">
-        Já tem conta? <Link href="/login">Entrar</Link>
+        Já tem uma conta? <Link href="/login">Entre aqui</Link>
       </p>
     </form>
   );
