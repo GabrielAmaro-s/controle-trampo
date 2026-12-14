@@ -173,6 +173,29 @@ CREATE TABLE IF NOT EXISTS orcamentos (
   criado_em     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE (usuario_id, numero)
 );
+CREATE TABLE IF NOT EXISTS estoque_itens (
+  id          SERIAL PRIMARY KEY,
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  nome        TEXT NOT NULL,
+  quantidade  INT NOT NULL DEFAULT 0,
+  custo_medio NUMERIC(12,2) NOT NULL DEFAULT 0,
+  minimo      INT NOT NULL DEFAULT 0,
+  ativo       BOOLEAN NOT NULL DEFAULT TRUE,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS estoque_movimentos (
+  id          SERIAL PRIMARY KEY,
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  item_id     INT NOT NULL REFERENCES estoque_itens(id) ON DELETE CASCADE,
+  data        DATE NOT NULL DEFAULT CURRENT_DATE,
+  tipo        TEXT NOT NULL,
+  quantidade  INT NOT NULL,
+  custo_unit  NUMERIC(12,2) NOT NULL DEFAULT 0,
+  servico_id  INT REFERENCES servicos(id) ON DELETE SET NULL,
+  obs         TEXT,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS estoque_mov_servico_idx ON estoque_movimentos (servico_id);
 ALTER TABLE gastos ADD COLUMN IF NOT EXISTS automatico BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS integracao_tokens (
   usuario_id  INT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,

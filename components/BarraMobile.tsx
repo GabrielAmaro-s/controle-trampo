@@ -23,6 +23,7 @@ function montar(pes: boolean, pro: boolean) {
       { href: "/orcamentos", nome: "Orçamentos", Icone: IcDoc },
       { href: "/clientes", nome: "Clientes", Icone: IcClientes },
       { href: "/suprimentos", nome: "Suprimentos", Icone: IcSuprimentos },
+      { href: "/estoque", nome: "Estoque de peças", Icone: IcSuprimentos },
       { href: "/gastos/cartoes", nome: "Cartões e faturas", Icone: IcCartao },
       { href: "/gastos/reserva", nome: "Reserva", Icone: IcCofre },
       { href: "/gastos/entradas", nome: "Entradas", Icone: IcEntrada },

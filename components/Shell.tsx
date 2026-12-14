@@ -40,6 +40,7 @@ export default async function Shell({ ativo, children }: { ativo: Aba; children:
             {pro && item("/clientes", "clientes", "Clientes")}
             {pro && item("/relatorios", "relatorios", "Relatórios")}
             {pro && item("/suprimentos", "suprimentos", "Suprimentos")}
+            {pro && item("/estoque", "estoque", "Estoque")}
             {pes && item("/gastos", "gastos", pro ? "Gastos pessoais" : "Painel")}
           </nav>
           <div className="topo-dir">
