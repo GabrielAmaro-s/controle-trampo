@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE, lerSessao, moduloDaRota, inicioDe, usaPessoal, usaProfissional } from "@/lib/jwt";
 
-const PUBLICAS = ["/login", "/cadastro", "/api/saude", "/api/integracao", "/acompanhar", "/api/cron", "/sw.js"];
+const PUBLICAS = ["/login", "/cadastro", "/api/saude", "/api/integracao", "/api/v1", "/acompanhar", "/api/cron", "/sw.js"];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
