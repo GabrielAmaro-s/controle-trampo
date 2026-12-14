@@ -142,7 +142,7 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
       <div className="duas-colunas">
         <section className="card">
           <h2>Por categoria</h2>
-          <table className="tabela simples">
+          <div className="rolagem-x"><table className="tabela simples">
             <thead><tr><th>Categoria</th><th className="num">{mesCurto(mes)}</th><th className="num">{mesCurto(ant)}</th><th className="num">Diferença</th></tr></thead>
             <tbody>
               {cats.map((c) => (
@@ -155,11 +155,11 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
               ))}
               <tr className="sub"><td>Total</td><td className="num">{moeda(tA)}</td><td className="num">{moeda(tB)}</td><Dif atual={tA} anterior={tB} /></tr>
             </tbody>
-          </table>
+          </table></div>
         </section>
         <section className="card">
           <h2>Por forma de pagamento</h2>
-          <table className="tabela simples">
+          <div className="rolagem-x"><table className="tabela simples">
             <thead><tr><th>Forma</th><th className="num">{mesCurto(mes)}</th><th className="num">{mesCurto(ant)}</th><th className="num">Diferença</th></tr></thead>
             <tbody>
               {formas.map((f) => (
@@ -171,13 +171,13 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
 
           <h2 className="mt">Faturas que vencem em {mesLongo(mes)}</h2>
           {faturasMes.filter((f) => f.itens.length).length === 0 ? (
             <p className="muted">Nenhuma fatura com lançamentos neste mês.</p>
           ) : (
-            <table className="tabela simples">
+            <div className="rolagem-x"><table className="tabela simples">
               <tbody>
                 {faturasMes.filter((f) => f.itens.length).map(({ c, itens }) => (
                   <tr key={c.id}>
@@ -186,7 +186,7 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </section>
       </div>
@@ -197,7 +197,7 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
           {tipos.length === 0 ? (
             <p className="muted">Nenhuma entrada registrada. <Link href="/gastos/entradas" className="sublinhado">Lançar entradas</Link></p>
           ) : (
-            <table className="tabela simples">
+            <div className="rolagem-x"><table className="tabela simples">
               <thead><tr><th>Tipo</th><th className="num">{mesCurto(mes)}</th><th className="num">{mesCurto(ant)}</th></tr></thead>
               <tbody>
                 {tipos.map((t) => (
@@ -205,7 +205,7 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
                 ))}
                 <tr className="sub"><td>Total</td><td className="num">{moeda(totEA)}</td><td className="num">{moeda(totEB)}</td></tr>
               </tbody>
-            </table>
+            </table></div>
           )}
         </section>
         <section className="card">
@@ -213,20 +213,20 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
           {res.movimentos.length === 0 ? (
             <p className="muted">Sem reserva registrada. <Link href="/gastos/reserva" className="sublinhado">Começar</Link></p>
           ) : (
-            <table className="tabela simples">
+            <div className="rolagem-x"><table className="tabela simples">
               <tbody>
                 <tr><td>Saldo estimado em {dataBR(fimRes)}</td><td className="num">{moeda(calcRes.saldoBruto)}</td></tr>
                 <tr><td>Rendeu no mês (bruto)</td><td className="num pos">{moeda(rendeuMes)}</td></tr>
                 <tr><td>Guardado no mês</td><td className="num">{moeda(res.movimentos.filter((m) => m.data.slice(0, 7) === mes).reduce((a, m) => a + (m.tipo === "aporte" ? m.valor : -m.valor), 0))}</td></tr>
               </tbody>
-            </table>
+            </table></div>
           )}
         </section>
       </div>
 
       <section className="card">
         <h2>Maiores gastos do mês</h2>
-        <table className="tabela simples">
+        <div className="rolagem-x"><table className="tabela simples">
           <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Pagamento</th><th className="num">Valor</th></tr></thead>
           <tbody>
             {maiores.map((l) => (
@@ -239,7 +239,7 @@ export default async function RelatorioGastos({ searchParams }: { searchParams: 
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </section>
     </Shell>
   );
