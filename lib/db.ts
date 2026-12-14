@@ -152,6 +152,7 @@ ALTER TABLE servicos ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'entr
 ALTER TABLE servicos ADD COLUMN IF NOT EXISTS status_em TIMESTAMPTZ;
 ALTER TABLE servicos ADD COLUMN IF NOT EXISTS acompanhamento TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS servicos_acompanhamento_idx ON servicos (acompanhamento) WHERE acompanhamento IS NOT NULL;
+ALTER TABLE servicos ADD COLUMN IF NOT EXISTS telefone TEXT;
 ALTER TABLE gastos ADD COLUMN IF NOT EXISTS automatico BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS integracao_tokens (
   usuario_id  INT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
@@ -232,6 +233,7 @@ export type Servico = {
   recibo_numero: number | null;
   status: string;
   acompanhamento: string | null;
+  telefone: string | null;
   total: number;
   custo_total: number;
   lucro: number;
@@ -254,6 +256,7 @@ SELECT id,
        recibo_numero,
        status,
        acompanhamento,
+       telefone,
        (valor_peca + valor_servico)::float8           AS total,
        (custo_peca + outros_custos)::float8           AS custo_total,
        (valor_peca + valor_servico - custo_peca - outros_custos)::float8 AS lucro

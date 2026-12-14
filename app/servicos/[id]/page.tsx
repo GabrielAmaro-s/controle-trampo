@@ -9,6 +9,8 @@ import { sugestoes } from "@/lib/sugestoes";
 import { hoje } from "@/lib/format";
 import { headers } from "next/headers";
 import PainelStatus from "@/components/PainelStatus";
+import AvisoWhatsapp from "@/components/AvisoWhatsapp";
+import { dadosEmissor } from "@/lib/recibo";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +25,16 @@ export default async function Editar({ params, searchParams }: { params: Promise
     searchParams,
   ]);
   if (!servico) notFound();
+  const em = await dadosEmissor(u.id, u.nome ?? null);
+  const dadosMsg = {
+    cliente: servico.cliente,
+    equipamento: servico.equipamento,
+    descricao: servico.descricao,
+    total: servico.total,
+    data: servico.data,
+    assinatura: em.titulo || em.nome || "",
+    garantiaDias: em.garantia_dias,
+  };
   const pdf = `/api/recibo/${servico.id}`;
   const h = await headers();
   const origem = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
@@ -50,6 +62,11 @@ export default async function Editar({ params, searchParams }: { params: Promise
         </p>
       )}
       <PainelStatus id={servico.id} status={servico.status} acompanhamento={servico.acompanhamento} origem={origem} cliente={servico.cliente} equipamento={servico.equipamento} />
+      <AvisoWhatsapp
+        telefone={servico.telefone}
+        dados={dadosMsg}
+        padrao={servico.status === "pronto" ? "pronto" : servico.status === "analise" || servico.status === "aguardando" ? "orcamento" : !servico.pago ? "cobranca" : "obrigado"}
+      />
       <ServicoForm key={servico.status} servico={servico} hoje={hoje()} {...s} />
     </Shell>
   );

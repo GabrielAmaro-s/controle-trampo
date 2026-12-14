@@ -662,3 +662,12 @@ body { overflow-x: clip; }
   .painel-status .etapas button { font-size: 11.5px; }
   .bancada-etapas { grid-template-columns: repeat(2, 1fr); }
 }
+/* ===== Aviso pelo WhatsApp (feat/whatsapp-cliente) ===== */
+.aviso-whats { display: grid; gap: 10px; }
+.aviso-whats p { margin: 0; }
+.aviso-whats .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.aviso-whats .chip { cursor: pointer; font: inherit; font-size: 13.5px; }
+.aviso-whats textarea { width: 100%; font: inherit; line-height: 1.45; resize: vertical; }
+.btn-whats { background: #25d366; border-color: #25d366; color: #073b1d; text-align: center; font-weight: 650; }
+.btn-whats:hover { background: #1fb957; color: #073b1d; }
+.link-whats { color: #128c4a; }
