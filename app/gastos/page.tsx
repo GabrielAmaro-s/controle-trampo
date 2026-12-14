@@ -9,6 +9,7 @@ import { entradas, dadosReserva } from "@/lib/financas";
 import { calcular } from "@/lib/reserva";
 import ContasDoMes from "@/components/gastos/ContasDoMes";
 import { gerarContasVencidas } from "@/lib/contas-fixas";
+import LimitesMes from "@/components/gastos/LimitesMes";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export default async function Gastos({ searchParams }: { searchParams: Promise<{
       <SubNav ativo="painel" mes={mes} />
       {sp.ok && <p className="sucesso">Gasto salvo.</p>}
       <ContasDoMes uid={u.id} />
+      <LimitesMes uid={u.id} mes={mes} hoje={hoje()} />
       <PainelGastos
         mes={mes}
         hoje={h}

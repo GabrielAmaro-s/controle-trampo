@@ -213,6 +213,12 @@ CREATE TABLE IF NOT EXISTS contas_fixas (
 ALTER TABLE gastos ADD COLUMN IF NOT EXISTS conta_fixa_id INT REFERENCES contas_fixas(id) ON DELETE SET NULL;
 ALTER TABLE gastos ADD COLUMN IF NOT EXISTS conta_fixa_mes TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS gastos_conta_fixa_mes_idx ON gastos (conta_fixa_id, conta_fixa_mes) WHERE conta_fixa_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS limites_categoria (
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  categoria   TEXT NOT NULL,
+  valor       NUMERIC(12,2) NOT NULL CHECK (valor > 0),
+  PRIMARY KEY (usuario_id, categoria)
+);
 ALTER TABLE gastos ADD COLUMN IF NOT EXISTS automatico BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS integracao_tokens (
   usuario_id  INT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
