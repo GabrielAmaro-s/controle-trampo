@@ -681,3 +681,14 @@ body { overflow-x: clip; }
 .lc-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lc-valor { display: grid; text-align: right; gap: 2px; }
 .lc-valor small { font-size: 12px; }
+/* ===== Cobrança por Pix (feat/pix-recibo) ===== */
+.cobrar-pix { display: grid; grid-template-columns: 170px 1fr; gap: 18px; align-items: center; }
+.pix-qr { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 8px; }
+.pix-qr svg { display: block; width: 100%; height: auto; }
+.pix-info { display: grid; gap: 8px; }
+.pix-info h2, .pix-info p { margin: 0; }
+@media (max-width: 640px) {
+  .cobrar-pix { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .pix-qr { width: 220px; }
+  .pix-info .btn { width: 100%; }
+}

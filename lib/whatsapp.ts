@@ -24,6 +24,7 @@ export type DadosMensagem = {
   data: string;
   assinatura: string;
   garantiaDias: number;
+  pix?: string;
 };
 
 export const MODELOS = [
@@ -31,7 +32,7 @@ export const MODELOS = [
     id: "pronto",
     nome: "Pronto para retirar",
     texto: (d: DadosMensagem) =>
-      `Oi ${primeiro(d.cliente)}! ${d.equipamento ? `Teu ${d.equipamento} já está pronto` : "Teu serviço já está pronto"} pra retirar. ✅\n${d.descricao}\nTotal: ${brl.format(d.total)}${assina(d)}`,
+      `Oi ${primeiro(d.cliente)}! ${d.equipamento ? `Teu ${d.equipamento} já está pronto` : "Teu serviço já está pronto"} pra retirar. ✅\n${d.descricao}\nTotal: ${brl.format(d.total)}${d.pix ? `\n\nSe preferir, paga por Pix (copia e cola):\n${d.pix}` : ""}${assina(d)}`,
   },
   {
     id: "orcamento",
@@ -43,7 +44,7 @@ export const MODELOS = [
     id: "cobranca",
     nome: "Lembrar do pagamento",
     texto: (d: DadosMensagem) =>
-      `Oi ${primeiro(d.cliente)}, tudo bem? Passando pra lembrar do pagamento de ${brl.format(d.total)} do serviço de ${dataBR(d.data)} (${d.descricao}). Qualquer coisa me chama!${assina(d)}`,
+      `Oi ${primeiro(d.cliente)}, tudo bem? Passando pra lembrar do pagamento de ${brl.format(d.total)} do serviço de ${dataBR(d.data)} (${d.descricao}). Qualquer coisa me chama!${d.pix ? `\n\nPix copia e cola (o valor já vai preenchido):\n${d.pix}` : ""}${assina(d)}`,
   },
   {
     id: "obrigado",
