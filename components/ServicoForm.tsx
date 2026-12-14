@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useMemo, useRef, useState } from "react";
+import { ETAPAS } from "@/lib/status";
 import { salvarServico } from "@/app/actions";
 import type { Servico } from "@/lib/db";
 
@@ -22,10 +23,14 @@ type Props = {
   clientes: string[];
   descricoes: string[];
   acrescimoPadrao: number;
+  telefones?: Record<string, string>;
+  estoque?: { id: number; nome: string; quantidade: number; custo_medio: number }[];
 };
 
-export default function ServicoForm({ servico, hoje, clientes, descricoes, acrescimoPadrao }: Props) {
+export default function ServicoForm({ servico, hoje, clientes, descricoes, acrescimoPadrao, telefones = {}, estoque = [] }: Props) {
+  const pecaRef = useRef<HTMLInputElement>(null);
   const [estado, acao, enviando] = useActionState(salvarServico, {});
+  const [fone, setFone] = useState(servico?.telefone ?? "");
   const [custo, setCusto] = useState(servico ? fmt(servico.custo_peca) : "");
   const [pct, setPct] = useState(servico ? fmtPct(servico.acrescimo_pct) : fmtPct(acrescimoPadrao));
   const [valorPeca, setValorPeca] = useState(servico ? fmt(servico.valor_peca) : "");
@@ -56,9 +61,33 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
         </label>
         <label>
           Cliente
-          <input name="cliente" list="lista-clientes" defaultValue={servico?.cliente} placeholder="Nome do cliente" required autoComplete="off" />
+          <input
+            name="cliente"
+            list="lista-clientes"
+            defaultValue={servico?.cliente}
+            placeholder="Nome do cliente"
+            required
+            autoComplete="off"
+            onChange={(e) => {
+              const t = telefones[e.target.value.trim().toLowerCase()];
+              if (t && !fone) setFone(t);
+            }}
+          />
+        </label>
+        <label>
+          WhatsApp do cliente <span className="muted">(opcional)</span>
+          <input name="telefone" type="tel" inputMode="tel" value={fone} onChange={(e) => setFone(e.target.value)} placeholder="(53) 99999-9999" autoComplete="off" />
         </label>
       </div>
+
+      <label className="campo-etapa">
+        Situação
+        <select name="status" defaultValue={servico?.status ?? "entregue"}>
+          {ETAPAS.map((e) => (
+            <option key={e.id} value={e.id}>{e.nome}</option>
+          ))}
+        </select>
+      </label>
 
       <div className="grid2">
         <label>
@@ -73,9 +102,33 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
 
       <fieldset>
         <legend>Peça (opcional)</legend>
+        {!servico && estoque.length > 0 && (
+          <label>
+            Do estoque <span className="muted">(dá baixa de 1 unidade ao salvar)</span>
+            <select
+              name="estoque_item"
+              defaultValue=""
+              onChange={(e) => {
+                const it = estoque.find((i) => i.id === Number(e.target.value));
+                if (!it) return;
+                if (pecaRef.current) pecaRef.current.value = it.nome;
+                const c = fmt(it.custo_medio);
+                setCusto(c);
+                atualizarPeloCusto(c, pct);
+              }}
+            >
+              <option value="">Não usar peça do estoque</option>
+              {estoque.map((i) => (
+                <option key={i.id} value={i.id} disabled={i.quantidade <= 0}>
+                  {i.nome} · {i.quantidade} em estoque · custo {brl.format(i.custo_medio)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           Qual peça
-          <input name="peca" defaultValue={servico?.peca ?? ""} placeholder="Ex.: SSD 480GB Kingston" />
+          <input ref={pecaRef} name="peca" defaultValue={servico?.peca ?? ""} placeholder="Ex.: SSD 480GB Kingston" />
         </label>
         <div className="grid3 compacto">
           <label>

@@ -1,4 +1,6 @@
 import Shell from "@/components/Shell";
+import AtivarNotificacoes from "@/components/AtivarNotificacoes";
+import EscolhaTema from "@/components/EscolhaTema";
 import { PerfilForm, SenhaForm, ModulosForm, ReciboConfigForm } from "@/components/ContaForms";
 import { dadosEmissor } from "@/lib/recibo";
 import { usaProfissional } from "@/lib/jwt";
@@ -39,6 +41,9 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
       {!u.email.includes("@") && (
         <p className="aviso">Tu ainda entra com o usuário <b>{u.email}</b>. Cadastra teu e-mail abaixo para entrar com ele daqui pra frente.</p>
       )}
+
+      <AtivarNotificacoes />
+      <EscolhaTema />
 
       <section className="card">
         <h2>O que tu usa</h2>
@@ -94,6 +99,11 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
           <p className="dica">Cada conta só enxerga os próprios dados.</p>
         </section>
       )}
+      <section className="card" id="backup">
+        <h2>Backup</h2>
+        <p className="muted mb">Baixa tudo o que tu lançou numa planilha do Excel (uma aba para cada parte: serviços, gastos, entradas, reserva...). Abre também no Google Planilhas e no Numbers.</p>
+        <a href="/api/backup" className="btn">⬇ Baixar backup (Excel)</a>
+      </section>
     </Shell>
   );
 }

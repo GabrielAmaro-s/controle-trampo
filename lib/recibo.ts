@@ -10,13 +10,14 @@ export type DadosEmissor = {
   cidade: string;
   garantia_dias: number;
   garantia_texto: string;
+  pix: string;
 };
 
 export const GARANTIA_PADRAO =
   "Cobre defeitos de execução do serviço e das peças substituídas. Não cobre mau uso, quedas, contato com líquidos, oscilação de energia, " +
   "vírus ou programas instalados depois do serviço, nem equipamento aberto ou consertado por terceiros. Para usar a garantia, apresente este recibo.";
 
-const CHAVES = ["titulo", "nome", "documento", "telefone", "email", "endereco", "cidade", "garantia_dias", "garantia_texto"] as const;
+const CHAVES = ["titulo", "nome", "documento", "telefone", "email", "endereco", "cidade", "garantia_dias", "garantia_texto", "pix"] as const;
 
 export async function dadosEmissor(uid: number, nomePadrao: string | null): Promise<DadosEmissor> {
   const linhas = await sql<{ chave: string; valor: string }>(
@@ -39,6 +40,7 @@ WHERE usuario_id = $1
     cidade: c.cidade ?? "",
     garantia_dias: Number.isFinite(dias) && dias >= 0 ? dias : 30,
     garantia_texto: c.garantia_texto ?? GARANTIA_PADRAO,
+    pix: c.pix ?? "",
   };
 }
 

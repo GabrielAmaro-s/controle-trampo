@@ -148,6 +148,96 @@ CREATE UNIQUE INDEX IF NOT EXISTS config_usuario_chave_idx ON config (usuario_id
 ALTER TABLE servicos ADD COLUMN IF NOT EXISTS equipamento TEXT;
 ALTER TABLE servicos ADD COLUMN IF NOT EXISTS recibo_numero INT;
 CREATE UNIQUE INDEX IF NOT EXISTS servicos_recibo_idx ON servicos (usuario_id, recibo_numero) WHERE recibo_numero IS NOT NULL;
+ALTER TABLE servicos ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'entregue';
+ALTER TABLE servicos ADD COLUMN IF NOT EXISTS status_em TIMESTAMPTZ;
+ALTER TABLE servicos ADD COLUMN IF NOT EXISTS acompanhamento TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS servicos_acompanhamento_idx ON servicos (acompanhamento) WHERE acompanhamento IS NOT NULL;
+ALTER TABLE servicos ADD COLUMN IF NOT EXISTS telefone TEXT;
+CREATE TABLE IF NOT EXISTS orcamentos (
+  id            SERIAL PRIMARY KEY,
+  usuario_id    INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  numero        INT NOT NULL,
+  data          DATE NOT NULL DEFAULT CURRENT_DATE,
+  cliente       TEXT NOT NULL,
+  equipamento   TEXT,
+  descricao     TEXT NOT NULL,
+  peca          TEXT,
+  custo_peca    NUMERIC(12,2) NOT NULL DEFAULT 0,
+  acrescimo_pct NUMERIC(8,2)  NOT NULL DEFAULT 0,
+  valor_peca    NUMERIC(12,2) NOT NULL DEFAULT 0,
+  valor_servico NUMERIC(12,2) NOT NULL DEFAULT 0,
+  validade_dias INT NOT NULL DEFAULT 7,
+  observacao    TEXT,
+  situacao      TEXT NOT NULL DEFAULT 'pendente',
+  servico_id    INT REFERENCES servicos(id) ON DELETE SET NULL,
+  criado_em     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (usuario_id, numero)
+);
+CREATE TABLE IF NOT EXISTS estoque_itens (
+  id          SERIAL PRIMARY KEY,
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  nome        TEXT NOT NULL,
+  quantidade  INT NOT NULL DEFAULT 0,
+  custo_medio NUMERIC(12,2) NOT NULL DEFAULT 0,
+  minimo      INT NOT NULL DEFAULT 0,
+  ativo       BOOLEAN NOT NULL DEFAULT TRUE,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS estoque_movimentos (
+  id          SERIAL PRIMARY KEY,
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  item_id     INT NOT NULL REFERENCES estoque_itens(id) ON DELETE CASCADE,
+  data        DATE NOT NULL DEFAULT CURRENT_DATE,
+  tipo        TEXT NOT NULL,
+  quantidade  INT NOT NULL,
+  custo_unit  NUMERIC(12,2) NOT NULL DEFAULT 0,
+  servico_id  INT REFERENCES servicos(id) ON DELETE SET NULL,
+  obs         TEXT,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS estoque_mov_servico_idx ON estoque_movimentos (servico_id);
+CREATE TABLE IF NOT EXISTS contas_fixas (
+  id          SERIAL PRIMARY KEY,
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  descricao   TEXT NOT NULL,
+  categoria   TEXT NOT NULL DEFAULT 'Contas da casa',
+  valor       NUMERIC(12,2) NOT NULL CHECK (valor >= 0),
+  dia         INT NOT NULL CHECK (dia BETWEEN 1 AND 31),
+  forma       TEXT NOT NULL DEFAULT 'pix',
+  cartao_id   INT REFERENCES cartoes(id) ON DELETE SET NULL,
+  automatico  BOOLEAN NOT NULL DEFAULT TRUE,
+  ativo       BOOLEAN NOT NULL DEFAULT TRUE,
+  inicio      DATE NOT NULL DEFAULT CURRENT_DATE,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE gastos ADD COLUMN IF NOT EXISTS conta_fixa_id INT REFERENCES contas_fixas(id) ON DELETE SET NULL;
+ALTER TABLE gastos ADD COLUMN IF NOT EXISTS conta_fixa_mes TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS gastos_conta_fixa_mes_idx ON gastos (conta_fixa_id, conta_fixa_mes) WHERE conta_fixa_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS limites_categoria (
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  categoria   TEXT NOT NULL,
+  valor       NUMERIC(12,2) NOT NULL CHECK (valor > 0),
+  PRIMARY KEY (usuario_id, categoria)
+);
+CREATE TABLE IF NOT EXISTS app_config (
+  chave  TEXT PRIMARY KEY,
+  valor  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS push_inscricoes (
+  id          SERIAL PRIMARY KEY,
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  endpoint    TEXT NOT NULL UNIQUE,
+  p256dh      TEXT NOT NULL,
+  auth        TEXT NOT NULL,
+  aparelho    TEXT,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS notificacoes_enviadas (
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  chave       TEXT NOT NULL,
+  enviado_em  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (usuario_id, chave)
+);
 ALTER TABLE gastos ADD COLUMN IF NOT EXISTS automatico BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS integracao_tokens (
   usuario_id  INT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
@@ -226,6 +316,9 @@ export type Servico = {
   observacao: string | null;
   equipamento: string | null;
   recibo_numero: number | null;
+  status: string;
+  acompanhamento: string | null;
+  telefone: string | null;
   total: number;
   custo_total: number;
   lucro: number;
@@ -246,6 +339,9 @@ SELECT id,
        observacao,
        equipamento,
        recibo_numero,
+       status,
+       acompanhamento,
+       telefone,
        (valor_peca + valor_servico)::float8           AS total,
        (custo_peca + outros_custos)::float8           AS custo_total,
        (valor_peca + valor_servico - custo_peca - outros_custos)::float8 AS lucro

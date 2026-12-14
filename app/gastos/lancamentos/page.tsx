@@ -1,4 +1,5 @@
 import { exigirUsuario } from "@/lib/auth";
+import { gerarContasVencidas } from "@/lib/contas-fixas";
 import Link from "next/link";
 import Shell from "@/components/Shell";
 import SubNav from "@/components/gastos/SubNav";
@@ -13,6 +14,7 @@ type SP = Promise<{ mes?: string; categoria?: string; forma?: string; cartao?: s
 
 export default async function Lancamentos({ searchParams }: { searchParams: SP }) {
   const u = await exigirUsuario("pessoal");
+  await gerarContasVencidas(u.id);
   const sp = await searchParams;
   const mes = mesValido(sp.mes);
   const { de, ate } = limitesMes(mes);

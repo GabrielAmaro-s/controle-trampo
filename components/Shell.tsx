@@ -6,7 +6,7 @@ import { IcUsuario } from "@/components/Icones";
 import { usuarioAtual } from "@/lib/auth";
 import { usaPessoal, usaProfissional, inicioDe } from "@/lib/jwt";
 
-type Aba = "inicio" | "servicos" | "relatorios" | "novo" | "gastos" | "suprimentos" | "conta";
+type Aba = "inicio" | "servicos" | "orcamentos" | "clientes" | "estoque" | "relatorios" | "novo" | "gastos" | "suprimentos" | "conta";
 
 export default async function Shell({ ativo, children }: { ativo: Aba; children: React.ReactNode }) {
   const u = await usuarioAtual();
@@ -36,16 +36,19 @@ export default async function Shell({ ativo, children }: { ativo: Aba; children:
           <nav>
             {pro && item("/", "inicio", "Início")}
             {pro && item("/servicos", "servicos", "Serviços")}
+            {pro && item("/orcamentos", "orcamentos", "Orçamentos")}
+            {pro && item("/clientes", "clientes", "Clientes")}
             {pro && item("/relatorios", "relatorios", "Relatórios")}
             {pro && item("/suprimentos", "suprimentos", "Suprimentos")}
-            {pes && item("/gastos", "gastos", pro ? "Gastos pessoais" : "Painel")}
+            {pro && item("/estoque", "estoque", "Estoque")}
+            {pes && item("/gastos", "gastos", pro ? "Finanças" : "Painel")}
           </nav>
           <div className="topo-dir">
             <Link href={novo.href} className="btn primario pequeno">
               {novo.texto}
             </Link>
             <Link href="/conta" className={`link-conta ${ativo === "conta" ? "ativo" : ""}`} title={u?.email}>
-              Minha conta
+              Conta
             </Link>
             <form action={sair}>
               <button className="link-sair" title="Sair">Sair</button>

@@ -89,6 +89,7 @@ export async function salvarDadosRecibo(_: unknown, form: FormData): Promise<R> 
     cidade: texto(form.get("cidade")),
     garantia_dias: dias,
     garantia_texto: texto(form.get("garantia_texto")) || GARANTIA_PADRAO,
+    pix: texto(form.get("pix")).slice(0, 77),
   });
   revalidatePath("/conta");
   return { ok: "Dados do recibo salvos." };

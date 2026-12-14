@@ -47,3 +47,6 @@ export const IcFechar = ({ tamanho }: P) => (
 export const IcMaisSimbolo = ({ tamanho }: P) => (
   <svg {...base(tamanho)} strokeWidth={2.4}><path d="M12 5v14" /><path d="M5 12h14" /></svg>
 );
+export const IcClientes = ({ tamanho }: P) => (
+  <svg {...base(tamanho)}><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><path d="M15.5 4.8a3.2 3.2 0 0 1 0 6.4" /><path d="M17.5 14.8c2.1.6 3.5 2.5 3.5 5.2" /></svg>
+);

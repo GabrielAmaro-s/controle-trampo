@@ -1,5 +1,6 @@
 "use server";
 
+import { etapaValida } from "@/lib/status";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
@@ -109,8 +110,10 @@ export async function salvarServico(_: unknown, form: FormData): Promise<{ erro?
   const pago = form.get("pago") === "on";
   const obs = texto(form.get("observacao")) || null;
   const equipamento = texto(form.get("equipamento")) || null;
+  const status = etapaValida(form.get("status")) ?? "entregue";
+  const telefone = texto(form.get("telefone")).replace(/[^\d+() -]/g, "").slice(0, 25) || null;
 
-  const valores = [u.id, data, cliente, descricao, peca, custoPeca, acrescimo, valorPeca, valorServico, outros, pago, obs, equipamento];
+  const valores = [u.id, data, cliente, descricao, peca, custoPeca, acrescimo, valorPeca, valorServico, outros, pago, obs, equipamento, status, telefone];
   let salvoId = id;
   if (id) {
     await sql(
@@ -126,19 +129,27 @@ SET data          = $2,
     outros_custos = $10,
     pago          = $11,
     observacao    = $12,
-    equipamento   = $13
+    equipamento   = $13,
+    status_em     = CASE WHEN status <> $14 THEN NOW() ELSE status_em END,
+    status        = $14,
+    telefone      = $15
 WHERE usuario_id = $1
-  AND id = $14`,
+  AND id = $16`,
       [...valores, id],
     );
   } else {
     const [novo] = await sql<{ id: number }>(
-      `INSERT INTO servicos (usuario_id, data, cliente, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos, pago, observacao, equipamento)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+      `INSERT INTO servicos (usuario_id, data, cliente, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos, pago, observacao, equipamento, status, telefone, status_em)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW())
 RETURNING id`,
       valores,
     );
     salvoId = novo.id;
+  }
+  const itemEstoque = Number(form.get("estoque_item")) || null;
+  if (itemEstoque && salvoId) {
+    const { baixarParaServico } = await import("@/lib/estoque");
+    await baixarParaServico(u.id, itemEstoque, salvoId);
   }
   revalidatePath("/", "layout");
   const depois = form.get("continuar");
@@ -149,7 +160,11 @@ RETURNING id`,
 export async function excluirServico(form: FormData) {
   const u = await exigirUsuario("profissional");
   const id = Number(form.get("id"));
-  if (id) await sql(`DELETE FROM servicos\nWHERE usuario_id = $1\n  AND id = $2`, [u.id, id]);
+  if (id) {
+    const { devolverDoServico } = await import("@/lib/estoque");
+    await devolverDoServico(u.id, id);
+    await sql(`DELETE FROM servicos\nWHERE usuario_id = $1\n  AND id = $2`, [u.id, id]);
+  }
   revalidatePath("/", "layout");
   redirect("/servicos");
 }
@@ -159,4 +174,51 @@ export async function alternarPago(form: FormData) {
   const id = Number(form.get("id"));
   if (id) await sql(`UPDATE servicos\nSET pago = NOT pago\nWHERE usuario_id = $1\n  AND id = $2`, [u.id, id]);
   revalidatePath("/", "layout");
+}
+
+/** Muda a etapa do serviço (botões rápidos na tela do serviço). */
+export async function mudarStatus(form: FormData) {
+  const u = await exigirUsuario("profissional");
+  const id = Number(form.get("id"));
+  const status = etapaValida(form.get("status"));
+  if (!id || !status) return;
+  await sql(
+    `UPDATE servicos
+SET status    = $3,
+    status_em = NOW()
+WHERE usuario_id = $1
+  AND id = $2`,
+    [u.id, id, status],
+  );
+  revalidatePath("/", "layout");
+}
+
+/** Cria (ou mantém) o link público para o cliente acompanhar o serviço. */
+export async function gerarAcompanhamento(form: FormData) {
+  const u = await exigirUsuario("profissional");
+  const id = Number(form.get("id"));
+  if (!id) return;
+  const { randomBytes } = await import("node:crypto");
+  await sql(
+    `UPDATE servicos
+SET acompanhamento = COALESCE(acompanhamento, $3)
+WHERE usuario_id = $1
+  AND id = $2`,
+    [u.id, id, randomBytes(9).toString("base64url")],
+  );
+  revalidatePath(`/servicos/${id}`);
+}
+
+export async function desligarAcompanhamento(form: FormData) {
+  const u = await exigirUsuario("profissional");
+  const id = Number(form.get("id"));
+  if (!id) return;
+  await sql(
+    `UPDATE servicos
+SET acompanhamento = NULL
+WHERE usuario_id = $1
+  AND id = $2`,
+    [u.id, id],
+  );
+  revalidatePath(`/servicos/${id}`);
 }
