@@ -196,6 +196,23 @@ CREATE TABLE IF NOT EXISTS estoque_movimentos (
   criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS estoque_mov_servico_idx ON estoque_movimentos (servico_id);
+CREATE TABLE IF NOT EXISTS contas_fixas (
+  id          SERIAL PRIMARY KEY,
+  usuario_id  INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  descricao   TEXT NOT NULL,
+  categoria   TEXT NOT NULL DEFAULT 'Contas da casa',
+  valor       NUMERIC(12,2) NOT NULL CHECK (valor >= 0),
+  dia         INT NOT NULL CHECK (dia BETWEEN 1 AND 31),
+  forma       TEXT NOT NULL DEFAULT 'pix',
+  cartao_id   INT REFERENCES cartoes(id) ON DELETE SET NULL,
+  automatico  BOOLEAN NOT NULL DEFAULT TRUE,
+  ativo       BOOLEAN NOT NULL DEFAULT TRUE,
+  inicio      DATE NOT NULL DEFAULT CURRENT_DATE,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE gastos ADD COLUMN IF NOT EXISTS conta_fixa_id INT REFERENCES contas_fixas(id) ON DELETE SET NULL;
+ALTER TABLE gastos ADD COLUMN IF NOT EXISTS conta_fixa_mes TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS gastos_conta_fixa_mes_idx ON gastos (conta_fixa_id, conta_fixa_mes) WHERE conta_fixa_id IS NOT NULL;
 ALTER TABLE gastos ADD COLUMN IF NOT EXISTS automatico BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE TABLE IF NOT EXISTS integracao_tokens (
   usuario_id  INT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
