@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
+import { ETAPAS } from "@/lib/status";
 import { salvarServico } from "@/app/actions";
 import type { Servico } from "@/lib/db";
 
@@ -59,6 +60,15 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
           <input name="cliente" list="lista-clientes" defaultValue={servico?.cliente} placeholder="Nome do cliente" required autoComplete="off" />
         </label>
       </div>
+
+      <label className="campo-etapa">
+        Situação
+        <select name="status" defaultValue={servico?.status ?? "entregue"}>
+          {ETAPAS.map((e) => (
+            <option key={e.id} value={e.id}>{e.nome}</option>
+          ))}
+        </select>
+      </label>
 
       <div className="grid2">
         <label>
