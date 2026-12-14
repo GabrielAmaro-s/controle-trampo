@@ -148,13 +148,14 @@ FROM integracao_tokens
 WHERE usuario_id = $1`,
     [uid],
   );
-  const recentes = await sql<{ id: number; data: string; descricao: string; valor: number; categoria: string; cartao: string | null }>(
+  const recentes = await sql<{ id: number; data: string; descricao: string; valor: number; categoria: string; cartao: string | null; forma: string }>(
     `SELECT g.id,
        TO_CHAR(g.data, 'YYYY-MM-DD') AS data,
        g.descricao,
        g.valor::float8               AS valor,
        g.categoria,
-       c.nome                        AS cartao
+       c.nome                        AS cartao,
+       g.forma_pagamento             AS forma
 FROM gastos AS g
 LEFT JOIN cartoes AS c
        ON c.id = g.cartao_id

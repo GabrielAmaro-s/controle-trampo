@@ -4,10 +4,11 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { gerarChaveIntegracao, desligarIntegracao } from "@/app/gastos/actions";
 
-type Recente = { id: number; data: string; descricao: string; valor: number; categoria: string; cartao: string | null };
+type Recente = { id: number; data: string; descricao: string; valor: number; categoria: string; cartao: string | null; forma: string };
 type Props = { ativa: boolean; criado: string | null; usado: string | null; recentes: Recente[]; url: string; cartoes: string[] };
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const NOME_FORMA: Record<string, string> = { pix: "Pix", debito: "débito", credito: "crédito", dinheiro: "dinheiro", boleto: "boleto" };
 
 function Copiar({ valor, rotulo }: { valor: string; rotulo: string }) {
   const [ok, setOk] = useState(false);
@@ -165,7 +166,7 @@ export default function IntegracaoIphone({ ativa, criado, usado, recentes, url, 
                 <Link href={`/gastos/${r.id}`}>
                   <span>
                     <b>{r.descricao}</b>
-                    <small className="muted"> · {r.categoria} · {r.cartao ?? "débito"} · {r.data.split("-").reverse().join("/")}</small>
+                    <small className="muted"> · {r.categoria} · {r.cartao ?? NOME_FORMA[r.forma] ?? r.forma} · {r.data.split("-").reverse().join("/")}</small>
                   </span>
                   <span>{brl.format(r.valor)}</span>
                 </Link>
