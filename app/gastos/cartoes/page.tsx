@@ -75,7 +75,7 @@ ORDER BY id`, [u.id]),
               {c.limite ? (
                 <>
                   <span className="barra-limite clara"><i style={{ width: `${Math.min(100, (c.em_aberto / c.limite) * 100)}%` }} /></span>
-                  <span className="cc-rot">Usado {moeda(c.em_aberto)} de {moeda(c.limite)} · disponível {moeda(Math.max(0, c.limite - c.em_aberto))}</span>
+                  <span className="cc-rot">Usado {moeda(c.em_aberto)} de {moeda(c.limite)} · disponível {moeda(Math.max(0, c.limite - c.em_aberto))}{c.oficial ? " · pelo banco" : ""}</span>
                 </>
               ) : (
                 <span className="cc-rot">Total ainda não pago: {moeda(c.em_aberto)}</span>
