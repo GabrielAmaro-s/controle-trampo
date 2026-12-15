@@ -317,6 +317,7 @@ async function lancarCompra(
   if (!compra) return "ignorado";
   const [ja] = await sql(`SELECT 1\nFROM gastos\nWHERE usuario_id = $1\n  AND pluggy_id = $2`, [uid, compra.chave]);
   if (ja) return "existe";
+  if (await suprimentoIgual(uid, cartaoId, compra)) return "existe";
   const igual = await compraIgual(uid, cartaoId, compra);
   if (igual?.doBanco) return "existe";
   if (igual) {
@@ -388,6 +389,38 @@ LIMIT 1`,
 }
 
 /**
+ * Compra feita para o trabalho já lançada em Suprimentos no mesmo cartão: não lança de novo como gasto pessoal.
+ */
+async function suprimentoIgual(uid: number, cartaoId: number, compra: NonNullable<ReturnType<typeof compraDaTransacao>>): Promise<boolean> {
+  const parcela = compra.valor / compra.parcelas;
+  const [s] =
+    compra.parcelas > 1
+      ? await sql(
+          `SELECT 1
+FROM suprimentos
+WHERE usuario_id = $1
+  AND cartao_id = $2
+  AND parcelas > 1
+  AND ABS(valor / parcelas - $3) <= 0.05
+  AND data BETWEEN ($4::date - 5) AND ($4::date + $5::int * 31)
+LIMIT 1`,
+          [uid, cartaoId, parcela, compra.data, compra.parcelas],
+        )
+      : await sql(
+          `SELECT 1
+FROM suprimentos
+WHERE usuario_id = $1
+  AND cartao_id = $2
+  AND parcelas = 1
+  AND ABS(valor - $3) <= 0.05
+  AND data BETWEEN ($4::date - 3) AND ($4::date + 10)
+LIMIT 1`,
+          [uid, cartaoId, compra.valor, compra.data],
+        );
+  return Boolean(s);
+}
+
+/**
  * Arruma duplicadas que o Open Finance trouxe antes desta regra: se existe a mesma compra lançada à mão,
  * fica a da pessoa (ligada ao banco) e sai a trazida; parcelada repetida com outro nome sai.
  */
@@ -425,6 +458,11 @@ ORDER BY id`,
       continue;
     }
     const compra = { chave: t.pluggy_id, data: t.data, descricao: "", valor: t.valor, parcelas: t.parcelas, antiga: false, categoriaBanco: null };
+    if (await suprimentoIgual(uid, cartaoId, compra)) {
+      await sql(`DELETE FROM gastos\nWHERE usuario_id = $1\n  AND id = $2`, [uid, t.id]);
+      tiradas++;
+      continue;
+    }
     const minha = await compraIgual(uid, cartaoId, compra, t.id);
     if (minha && !minha.doBanco) {
       await sql(`DELETE FROM gastos\nWHERE usuario_id = $1\n  AND id = $2`, [uid, t.id]);
