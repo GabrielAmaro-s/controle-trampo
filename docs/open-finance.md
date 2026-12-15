@@ -10,7 +10,12 @@ Ligação oficial com os cartões de crédito pelo Open Finance, usando o **Meu 
   - lê as compras dos últimos 40 dias e **lança as que faltam** (etiqueta `auto`, observação "Open Finance");
   - se já existe uma compra igual (mesmo valor, até 3 dias de diferença) lançada à mão ou pela notificação, **só liga as duas**, sem duplicar;
   - compras parceladas viram **uma compra só** com o número de parcelas (as parcelas chegam uma por fatura);
-  - pagamento de fatura, estorno e créditos são ignorados.
+  - pagamento de fatura e créditos são ignorados;
+  - **estornos** (ex.: "Estorno de Uber - NuPay", mesmo valor, até 7 dias) anulam a compra; se ela já tinha sido lançada sozinha, sai;
+  - **parcelas** vêm uma por fatura com "3/12" no nome: viram uma compra só, com a data da compra estimada (parcela n cai n-1 meses depois);
+  - compra em **dólar** só entra quando o banco informa o valor em reais;
+  - corridas da 99 ("Pop 14dez 12h13min") viram "99 Pop";
+  - a categoria vem do que você já usou para a loja; se for nova, da categoria que o banco manda.
 - Cada cartão do banco precisa estar ligado a um cartão do myControl ("Lançar no cartão"). O nome é reconhecido sozinho quando bate (ex.: Nubank).
 
 ## Limites do Meu Pluggy

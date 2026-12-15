@@ -60,7 +60,7 @@ export default function OpenFinance({ itens, contas, cartoes }: { itens: Item[];
             {doItem.map((c) => (
               <div key={c.account_id} className="of-conta">
                 <div>
-                  <b>{c.nome}{c.final ? ` final ${c.final}` : ""}</b>
+                  <b>{c.nome}{c.final && /\d/.test(c.final) ? ` final ${c.final}` : ""}</b>
                   <span className="muted">
                     Limite {moeda(c.limite)} · disponível {moeda(c.disponivel)}
                     {c.vencimento ? ` · vence ${data(c.vencimento)}` : ""}
