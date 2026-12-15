@@ -10,6 +10,9 @@ import { moeda, dataBR } from "@/lib/format";
 import { headers } from "next/headers";
 import IntegracaoIphone from "@/components/gastos/IntegracaoIphone";
 import { estadoIntegracao } from "@/lib/integracao";
+import OpenFinance from "@/components/gastos/OpenFinance";
+import { openFinanceConfigurado } from "@/lib/openfinance";
+import { sql } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +21,34 @@ export default async function Cartoes() {
   const cartoes = await cartoesComFatura(u.id, false);
   const pessoal = usaPessoal(u.modulos);
   const integ = pessoal ? await estadoIntegracao(u.id) : null;
+  // Open Finance (Meu Pluggy) é pessoal: só a conta dona das credenciais da Pluggy vê
+  const comOF = pessoal && u.admin && openFinanceConfigurado();
+  const [ofItens, ofContas] = comOF
+    ? await Promise.all([
+        sql(`SELECT item_id,
+       banco,
+       status,
+       atualizado_banco,
+       consentimento_ate,
+       ultima_sync,
+       erro
+FROM pluggy_itens
+WHERE usuario_id = $1
+ORDER BY id`, [u.id]),
+        sql(`SELECT account_id,
+       item_id,
+       nome,
+       final,
+       cartao_id,
+       limite::float8     AS limite,
+       disponivel::float8 AS disponivel,
+       usado::float8      AS usado,
+       TO_CHAR(vencimento, 'YYYY-MM-DD') AS vencimento
+FROM pluggy_contas
+WHERE usuario_id = $1
+ORDER BY id`, [u.id]),
+      ])
+    : [[], []];
   const h = await headers();
   const url = `https://${h.get("x-forwarded-host") ?? h.get("host")}/api/integracao/transacao`;
   return (
@@ -53,6 +84,14 @@ export default async function Cartoes() {
             </Link>
           ))}
         </section>
+      )}
+
+      {comOF && (
+        <OpenFinance
+          itens={ofItens as never}
+          contas={ofContas as never}
+          cartoes={cartoes.filter((c) => c.ativo).map((c) => ({ id: c.id, nome: c.nome }))}
+        />
       )}
 
       {integ && <IntegracaoIphone {...integ} url={url} cartoes={cartoes.filter((c) => c.ativo).map((c) => c.nome)} />}
