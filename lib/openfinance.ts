@@ -1,5 +1,6 @@
 import { sql } from "@/lib/db";
 import { categoriaPara } from "@/lib/integracao";
+import { competenciaAtual, datasFatura, somaMes } from "@/lib/fatura";
 
 /**
  * Open Finance pela Pluggy (Meu Pluggy, uso pessoal).
@@ -269,6 +270,7 @@ RETURNING cartao_id`,
         [uid, itemId, c.id, nomeDaConta(banco, c), c.number ?? null, cartaoPorNome(meusCartoes, banco, c), cd.creditLimit ?? null, cd.availableCreditLimit ?? null, c.balance ?? null, cd.balanceDueDate ?? null],
       );
       if (!salva.cartao_id) continue; // sem cartão escolhido: só mostra o limite, não lança nada
+      await marcarFaturasVencidasComoPagas(salva.cartao_id);
 
       // últimos 40 dias (as parcelas antigas de compras parceladas também vêm, com a data da compra)
       const desde = somaDias(dataLocal(new Date().toISOString()), -40);
@@ -368,6 +370,29 @@ export function resumoSync(r: Pick<ResultadoSync, "lancados" | "vinculados" | "e
   if (!partes.length) return "Tudo em dia. Nenhuma compra nova.";
   const t = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes[partes.length - 1]}` : partes[0];
   return `${t[0].toUpperCase()}${t.slice(1)}.`;
+}
+
+/**
+ * O banco só mostra como "usado" a fatura aberta e as parcelas futuras: as faturas que já venceram estão pagas.
+ * Sem isso, as parcelas antigas trazidas pelo Open Finance contariam como dívida em faturas antigas.
+ */
+async function marcarFaturasVencidasComoPagas(cartaoId: number) {
+  const [c] = await sql<{ dia_fechamento: number; dia_vencimento: number }>(
+    `SELECT dia_fechamento,
+       dia_vencimento
+FROM cartoes
+WHERE id = $1`,
+    [cartaoId],
+  );
+  if (!c) return;
+  const hoje = dataLocal(new Date().toISOString());
+  const atual = competenciaAtual(hoje, c.dia_fechamento, c.dia_vencimento);
+  for (let i = 1; i <= 24; i++) {
+    const comp = somaMes(atual, -i);
+    const { vencimento } = datasFatura(comp, c.dia_fechamento, c.dia_vencimento);
+    if (vencimento >= hoje) continue;
+    await sql(`INSERT INTO faturas_pagas (cartao_id, competencia, pago_em)\nVALUES ($1, $2, $3)\nON CONFLICT DO NOTHING`, [cartaoId, `${comp}-01`, vencimento]);
+  }
 }
 
 /** Usada pela rotina diária: sincroniza todas as conexões. */
