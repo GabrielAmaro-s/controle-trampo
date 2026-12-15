@@ -49,6 +49,9 @@ type Transacao = {
   date: string;
   description: string;
   amount: number;
+  currencyCode?: string | null;
+  amountInAccountCurrency?: number | null;
+  category?: string | null;
   type?: string;
   status?: string;
   creditCardMetadata?: { installmentNumber?: number | null; totalInstallments?: number | null; totalAmount?: number | null; purchaseDate?: string | null } | null;
@@ -73,9 +76,22 @@ const normalizar = (s: string) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
-/** "UBER *TRIP HELP.UBER.COM" → "Uber *Trip Help.uber.com" */
+/** "Senac Rs Portal 5/5" → { n: 5, de: 5 }. Só aceita n ≤ total e total de 2 a 48. */
+export function parcelaDoTexto(s: string): { n: number; de: number } | null {
+  const m = /(?:parcela\s*)?(\d{1,2})\s*\/\s*(\d{1,2})\s*$/i.exec(s.trim());
+  if (!m) return null;
+  const n = Number(m[1]);
+  const de = Number(m[2]);
+  return n >= 1 && de >= 2 && de <= 48 && n <= de ? { n, de } : null;
+}
+
+/** "UBER *TRIP HELP.UBER.COM" → "Uber *Trip Help.uber.com"; tira "3/12" do fim e o horário das corridas da 99 */
 export function nomeLoja(s: string): string {
-  let t = s.replace(/\s+/g, " ").replace(/\s*-?\s*parcela\s*\d+\s*\/\s*\d+$/i, "").trim();
+  let t = s.replace(/\s+/g, " ");
+  if (parcelaDoTexto(t)) t = t.replace(/\s*-?\s*(?:parcela\s*)?\d{1,2}\s*\/\s*\d{1,2}\s*$/i, "");
+  t = t
+    .replace(/^pop \d{1,2}[a-z]{3} \d{1,2}h\d{2}min$/i, "99 Pop")
+    .trim();
   if (!t) return "Compra no cartão";
   if (t === t.toUpperCase()) t = t.toLowerCase().replace(/(^|[\s*/-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
   return t[0].toUpperCase() + t.slice(1);
@@ -87,14 +103,82 @@ export function nomeLoja(s: string): string {
  * Devolve null para pagamento de fatura, estorno e crédito (valor negativo).
  */
 export function compraDaTransacao(accountId: string, t: Transacao) {
-  if (!(t.amount > 0)) return null;
+  const valor = valorEmReais(t);
+  if (valor == null || !(valor > 0)) return null;
   const meta = t.creditCardMetadata ?? {};
-  const parcelas = Math.max(1, Math.min(48, Number(meta.totalInstallments) || 1));
-  const data = dataLocal(meta.purchaseDate || t.date);
-  const total = Math.round((meta.totalAmount && meta.totalAmount > 0 ? meta.totalAmount : t.amount * parcelas) * 100) / 100;
+  const doTexto = parcelaDoTexto(t.description);
+  const parcelas = Math.max(1, Math.min(48, Number(meta.totalInstallments) || doTexto?.de || 1));
+  const n = Math.max(1, Number(meta.installmentNumber) || doTexto?.n || 1);
+  // sem a data da compra, estima: a parcela n cai n-1 meses depois da compra
+  const data = meta.purchaseDate ? dataLocal(meta.purchaseDate) : somaMeses(dataLocal(t.date), -(n - 1));
+  const total = Math.round((meta.totalAmount && meta.totalAmount > 0 ? meta.totalAmount : valor * parcelas) * 100) / 100;
   const descricao = nomeLoja(t.description);
-  const chave = parcelas > 1 ? `compra:${accountId}:${data}:${total.toFixed(2)}:${normalizar(descricao).slice(0, 40)}` : `tx:${t.id}`;
-  return { chave, data, descricao, valor: total, parcelas };
+  // parcelas da mesma compra chegam em faturas diferentes: a chave usa o mês da compra (o valor de cada parcela pode variar centavos)
+  const chave = parcelas > 1 ? `compra:${accountId}:${data.slice(0, 7)}:${parcelas}x:${normalizar(descricao).slice(0, 40)}` : `tx:${t.id}`;
+  return { chave, data, descricao, valor: total, parcelas, antiga: n > 1, categoriaBanco: t.category ?? null };
+}
+
+/** Valor em reais. Compra em dólar só entra quando o banco já informa o valor convertido. */
+export function valorEmReais(t: Transacao): number | null {
+  if (!t.currencyCode || t.currencyCode === "BRL") return t.amount;
+  return typeof t.amountInAccountCurrency === "number" ? t.amountInAccountCurrency : null;
+}
+
+function somaMeses(iso: string, n: number): string {
+  const [a, m, d] = iso.split("-").map(Number);
+  const total = a * 12 + (m - 1) + n;
+  const ano = Math.floor(total / 12);
+  const mes = (total % 12) + 1;
+  const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+  return `${ano}-${String(mes).padStart(2, "0")}-${String(Math.min(d, ultimo)).padStart(2, "0")}`;
+}
+
+const ESTORNO = /estorno|cancelamento|reembolso|devolu/i;
+
+/**
+ * Compras que foram estornadas (ex.: "Estorno de Uber - NuPay" com o mesmo valor, até 7 dias de diferença).
+ * Devolve os ids das compras que não devem contar como gasto.
+ */
+export function comprasEstornadas(ts: Transacao[]): Set<string> {
+  const estornos = ts.filter((t) => t.amount < 0 && ESTORNO.test(t.description));
+  const compras = ts.filter((t) => t.amount > 0);
+  const anuladas = new Set<string>();
+  for (const e of estornos) {
+    const alvo = normalizar(e.description.replace(ESTORNO, "").replace(/\bde\b|nupay|compra/gi, ""));
+    const dia = new Date(e.date).getTime();
+    const par = compras
+      .filter((c) => !anuladas.has(c.id) && Math.abs(c.amount + e.amount) <= 0.01 && Math.abs(new Date(c.date).getTime() - dia) <= 7 * 86400000)
+      .filter((c) => {
+        const nome = normalizar(nomeLoja(c.description));
+        const palavra = nome.split(" ")[0] ?? "";
+        return !alvo || (palavra.length >= 2 && alvo.includes(palavra)) || nome.includes(alvo);
+      })
+      .sort((a, b) => Math.abs(new Date(a.date).getTime() - dia) - Math.abs(new Date(b.date).getTime() - dia))[0];
+    if (par) anuladas.add(par.id);
+  }
+  return anuladas;
+}
+
+/** Categoria que o banco manda → categoria do myControl */
+const CATEGORIA_BANCO: [RegExp, string][] = [
+  [/taxi|ride|transport|fuel|gas station|parking|toll|public transport|airline|flight/i, "Transporte"],
+  [/grocer|supermarket/i, "Mercado"],
+  [/eating out|restaurant|food delivery|bakery|coffee|bar/i, "Alimentação"],
+  [/pharmac|health|hospital|clinic|dentist|gym|fitness/i, "Saúde"],
+  [/school|education|course|bookstore|university/i, "Educação"],
+  [/digital service|streaming|software|subscription/i, "Assinaturas"],
+  [/telecom|internet|electricity|water|utilities/i, "Contas da casa"],
+  [/rent|housing|condominium/i, "Moradia"],
+  [/entertainment|leisure|tickets|games|travel|hotel|lodging/i, "Lazer"],
+  [/shopping|clothing|electronics|department|online shopping|marketplace/i, "Compras"],
+];
+export const categoriaDoBanco = (c: string | null) => (c ? CATEGORIA_BANCO.find(([re]) => re.test(c))?.[1] ?? null : null);
+
+/** "platinum" (nome que o Nubank manda) → "Nubank Platinum" */
+function nomeDaConta(banco: string, c: Conta): string {
+  const n = (c.marketingName || c.name || "").trim();
+  const bonito = n === n.toLowerCase() ? n.replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : n;
+  return normalizar(bonito).includes(normalizar(banco)) ? bonito : `${banco} ${bonito}`.trim();
 }
 
 /** Qual cartão do myControl é esta conta? Pelo nome (ex.: "Nubank" no nome do cartão e do banco). */
@@ -107,7 +191,7 @@ function cartaoPorNome(cartoes: { id: number; nome: string }[], banco: string, c
   return achados.length === 1 ? achados[0].id : null;
 }
 
-export type ResultadoSync = { banco: string; cartoes: number; lancados: number; vinculados: number; erro?: string };
+export type ResultadoSync = { banco: string; cartoes: number; lancados: number; vinculados: number; estornados: number; erro?: string };
 
 /** Lê o item na Pluggy, atualiza as contas de cartão e lança as compras novas. */
 export async function sincronizarItem(uid: number, itemId: string): Promise<ResultadoSync> {
@@ -131,6 +215,7 @@ WHERE usuario_id = $1
     const meusCartoes = await sql<{ id: number; nome: string }>(`SELECT id,\n       nome\nFROM cartoes\nWHERE usuario_id = $1\n  AND ativo`, [uid]);
     let lancados = 0;
     let vinculados = 0;
+    let estornados = 0;
     for (const c of contas.filter((x) => x.type === "CREDIT")) {
       const cd = c.creditData ?? {};
       const [salva] = await sql<{ cartao_id: number | null }>(
@@ -146,7 +231,7 @@ SET nome          = EXCLUDED.nome,
     cartao_id     = COALESCE(pluggy_contas.cartao_id, EXCLUDED.cartao_id),
     atualizado_em = NOW()
 RETURNING cartao_id`,
-        [uid, itemId, c.id, c.marketingName || c.name, c.number ?? null, cartaoPorNome(meusCartoes, banco, c), cd.creditLimit ?? null, cd.availableCreditLimit ?? null, c.balance ?? null, cd.balanceDueDate ?? null],
+        [uid, itemId, c.id, nomeDaConta(banco, c), c.number ?? null, cartaoPorNome(meusCartoes, banco, c), cd.creditLimit ?? null, cd.availableCreditLimit ?? null, c.balance ?? null, cd.balanceDueDate ?? null],
       );
       if (!salva.cartao_id) continue; // sem cartão escolhido: só mostra o limite, não lança nada
 
@@ -159,18 +244,25 @@ RETURNING cartao_id`,
         transacoes.push(...pg.results);
         proximo = pg.next;
       }
+      const anuladas = comprasEstornadas(transacoes);
+      if (anuladas.size) {
+        // estornada depois de já lançada (só tira o que foi lançado sozinho)
+        const tirados = await sql(`DELETE FROM gastos\nWHERE usuario_id = $1\n  AND automatico\n  AND pluggy_id = ANY($2::text[])\nRETURNING id`, [uid, [...anuladas].map((id) => `tx:${id}`)]);
+        estornados += tirados.length;
+      }
       for (const t of transacoes) {
+        if (anuladas.has(t.id)) continue;
         const r = await lancarCompra(uid, salva.cartao_id, banco, compraDaTransacao(c.id, t));
         if (r === "lancado") lancados++;
         if (r === "vinculado") vinculados++;
       }
     }
     await sql(`UPDATE pluggy_itens\nSET ultima_sync = NOW()\nWHERE usuario_id = $1\n  AND item_id = $2`, [uid, itemId]);
-    return { banco, cartoes: contas.length, lancados, vinculados };
+    return { banco, cartoes: contas.length, lancados, vinculados, estornados };
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Erro desconhecido";
     await sql(`UPDATE pluggy_itens\nSET erro        = $3,\n    ultima_sync = NOW()\nWHERE usuario_id = $1\n  AND item_id = $2`, [uid, itemId, msg]);
-    return { banco, cartoes: 0, lancados: 0, vinculados: 0, erro: msg };
+    return { banco, cartoes: 0, lancados: 0, vinculados: 0, estornados: 0, erro: msg };
   }
 }
 
@@ -187,17 +279,18 @@ async function lancarCompra(
   if (!compra) return "ignorado";
   const [ja] = await sql(`SELECT 1\nFROM gastos\nWHERE usuario_id = $1\n  AND pluggy_id = $2`, [uid, compra.chave]);
   if (ja) return "existe";
+  // compra parcelada que começou antes: a data é estimada, então procura com mais folga
   const [parecida] = await sql<{ id: number }>(
     `SELECT id
 FROM gastos
 WHERE usuario_id = $1
   AND pluggy_id IS NULL
-  AND ABS(valor - $2) <= 0.05
-  AND data BETWEEN ($3::date - 3) AND ($3::date + 3)
+  AND ABS(valor - $2) <= GREATEST(0.05, $2 * 0.01)
+  AND data BETWEEN ($3::date - $5::int) AND ($3::date + $5::int)
   AND (cartao_id = $4 OR (automatico AND forma_pagamento = 'credito'))
 ORDER BY ABS(data - $3::date), id
 LIMIT 1`,
-    [uid, compra.valor, compra.data, cartaoId],
+    [uid, compra.valor, compra.data, cartaoId, compra.antiga ? 40 : 3],
   );
   if (parecida) {
     await sql(
@@ -217,9 +310,29 @@ WHERE usuario_id = $1
 VALUES ($1, $2, $3, $4, 'credito', $5, $6, $7, TRUE, $8, $9)
 ON CONFLICT DO NOTHING
 RETURNING id`,
-    [compra.data, compra.descricao, await categoriaPara(uid, compra.descricao), compra.valor, cartaoId, compra.parcelas, `Open Finance (${banco})`, compra.chave, uid],
+    [compra.data, compra.descricao, await categoria(uid, compra.descricao, compra.categoriaBanco), compra.valor, cartaoId, compra.parcelas, `Open Finance (${banco})`, compra.chave, uid],
   );
   return r.length ? "lancado" : "existe";
+}
+
+/** Primeiro o que a pessoa já usou para essa loja; senão a categoria do banco; senão o palpite pelo nome. */
+async function categoria(uid: number, descricao: string, doBanco: string | null): Promise<string> {
+  const palpite = await categoriaPara(uid, descricao);
+  return palpite !== "Outros" ? palpite : (categoriaDoBanco(doBanco) ?? "Outros");
+}
+
+const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
+/** "3 compras novas lançadas, 2 que já estavam lançadas conferidas e 1 estorno descontado." */
+export function resumoSync(r: Pick<ResultadoSync, "lancados" | "vinculados" | "estornados">): string {
+  const partes = [
+    r.lancados ? `${plural(r.lancados, "compra nova lançada", "compras novas lançadas")}` : "",
+    r.vinculados ? `${plural(r.vinculados, "compra que já estava lançada foi conferida", "compras que já estavam lançadas foram conferidas")}` : "",
+    r.estornados ? `${plural(r.estornados, "compra estornada saiu", "compras estornadas saíram")}` : "",
+  ].filter(Boolean);
+  if (!partes.length) return "Tudo em dia. Nenhuma compra nova.";
+  const t = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes[partes.length - 1]}` : partes[0];
+  return `${t[0].toUpperCase()}${t.slice(1)}.`;
 }
 
 /** Usada pela rotina diária: sincroniza todas as conexões. */
