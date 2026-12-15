@@ -271,6 +271,7 @@ RETURNING cartao_id`,
       );
       if (!salva.cartao_id) continue; // sem cartão escolhido: só mostra o limite, não lança nada
       await marcarFaturasVencidasComoPagas(salva.cartao_id);
+      vinculados += await limparDuplicadas(uid, salva.cartao_id);
 
       // últimos 40 dias (as parcelas antigas de compras parceladas também vêm, com a data da compra)
       const desde = somaDias(dataLocal(new Date().toISOString()), -40);
@@ -316,29 +317,17 @@ async function lancarCompra(
   if (!compra) return "ignorado";
   const [ja] = await sql(`SELECT 1\nFROM gastos\nWHERE usuario_id = $1\n  AND pluggy_id = $2`, [uid, compra.chave]);
   if (ja) return "existe";
-  // compra parcelada que começou antes: a data é estimada, então procura com mais folga
-  const [parecida] = await sql<{ id: number }>(
-    `SELECT id
-FROM gastos
-WHERE usuario_id = $1
-  AND pluggy_id IS NULL
-  AND ABS(valor - $2) <= GREATEST(0.05, $2 * 0.01)
-  AND data BETWEEN ($3::date - $5::int) AND ($3::date + $5::int)
-  AND (cartao_id = $4 OR (automatico AND forma_pagamento = 'credito'))
-ORDER BY ABS(data - $3::date), id
-LIMIT 1`,
-    [uid, compra.valor, compra.data, cartaoId, compra.antiga ? 40 : 3],
-  );
-  if (parecida) {
+  const igual = await compraIgual(uid, cartaoId, compra);
+  if (igual?.doBanco) return "existe";
+  if (igual) {
     await sql(
       `UPDATE gastos
 SET pluggy_id       = $3,
     cartao_id       = $4,
-    forma_pagamento = 'credito',
-    parcelas        = GREATEST(parcelas, $5)
+    forma_pagamento = 'credito'
 WHERE usuario_id = $1
   AND id = $2`,
-      [uid, parecida.id, compra.chave, cartaoId, compra.parcelas],
+      [uid, igual.id, compra.chave, cartaoId],
     );
     return "vinculado";
   }
@@ -350,6 +339,102 @@ RETURNING id`,
     [compra.data, compra.descricao, await categoria(uid, compra.descricao, compra.categoriaBanco), compra.valor, cartaoId, compra.parcelas, `Open Finance (${banco})`, compra.chave, uid],
   );
   return r.length ? "lancado" : "existe";
+}
+
+const DO_BANCO = "observacao LIKE 'Open Finance%'";
+
+/**
+ * Procura a mesma compra já lançada.
+ * - À vista: mesmo valor, de 3 dias antes a 10 dias depois (muita gente lança uns dias depois).
+ * - Parcelada: mesmo valor de parcela e parcelado também, a partir da data da compra até o fim das parcelas
+ *   (quem lança à mão costuma lançar só as parcelas que faltam).
+ * Devolve a lançada à mão (para ligar) ou uma que o próprio Open Finance já trouxe com outro nome (doBanco).
+ */
+async function compraIgual(uid: number, cartaoId: number, compra: NonNullable<ReturnType<typeof compraDaTransacao>>, excluir = 0) {
+  const parcela = compra.valor / compra.parcelas;
+  const [g] =
+    compra.parcelas > 1
+      ? await sql<{ id: number; doBanco: boolean }>(
+          `SELECT id,
+       (pluggy_id IS NOT NULL) AS "doBanco"
+FROM gastos
+WHERE usuario_id = $1
+  AND (cartao_id = $2 OR (automatico AND forma_pagamento = 'credito'))
+  AND parcelas > 1
+  AND ABS(valor / parcelas - $3) <= 0.05
+  AND data BETWEEN ($4::date - 5) AND ($4::date + $5::int * 31)
+  AND (pluggy_id IS NULL OR pluggy_id LIKE 'compra:%' OR ${DO_BANCO})
+  AND id <> $6
+ORDER BY (pluggy_id IS NULL) DESC, ABS(data - $4::date), id
+LIMIT 1`,
+          [uid, cartaoId, parcela, compra.data, compra.parcelas, excluir],
+        )
+      : await sql<{ id: number; doBanco: boolean }>(
+          `SELECT id,
+       FALSE AS "doBanco"
+FROM gastos
+WHERE usuario_id = $1
+  AND (cartao_id = $2 OR (automatico AND forma_pagamento = 'credito'))
+  AND pluggy_id IS NULL
+  AND parcelas = 1
+  AND ABS(valor - $3) <= 0.05
+  AND data BETWEEN ($4::date - 3) AND ($4::date + 10)
+  AND id <> $5
+ORDER BY ABS(data - $4::date), id
+LIMIT 1`,
+          [uid, cartaoId, compra.valor, compra.data, excluir],
+        );
+  return g ?? null;
+}
+
+/**
+ * Arruma duplicadas que o Open Finance trouxe antes desta regra: se existe a mesma compra lançada à mão,
+ * fica a da pessoa (ligada ao banco) e sai a trazida; parcelada repetida com outro nome sai.
+ */
+async function limparDuplicadas(uid: number, cartaoId: number): Promise<number> {
+  const trazidas = await sql<{ id: number; pluggy_id: string; data: string; valor: number; parcelas: number }>(
+    `SELECT id,
+       pluggy_id,
+       TO_CHAR(data, 'YYYY-MM-DD') AS data,
+       valor::float8               AS valor,
+       parcelas
+FROM gastos
+WHERE usuario_id = $1
+  AND cartao_id = $2
+  AND automatico
+  AND pluggy_id IS NOT NULL
+  AND ${DO_BANCO}
+ORDER BY id`,
+    [uid, cartaoId],
+  );
+  let tiradas = 0;
+  const vistas: typeof trazidas = [];
+  for (const t of trazidas) {
+    // parcelada repetida (o banco muda o nome entre as parcelas)
+    const repetida =
+      t.parcelas > 1 &&
+      vistas.find(
+        (v) =>
+          v.parcelas === t.parcelas &&
+          Math.abs(v.valor / v.parcelas - t.valor / t.parcelas) <= 0.05 &&
+          Math.abs(new Date(v.data).getTime() - new Date(t.data).getTime()) <= 35 * 86400000,
+      );
+    if (repetida) {
+      await sql(`DELETE FROM gastos\nWHERE usuario_id = $1\n  AND id = $2`, [uid, t.id]);
+      tiradas++;
+      continue;
+    }
+    const compra = { chave: t.pluggy_id, data: t.data, descricao: "", valor: t.valor, parcelas: t.parcelas, antiga: false, categoriaBanco: null };
+    const minha = await compraIgual(uid, cartaoId, compra, t.id);
+    if (minha && !minha.doBanco) {
+      await sql(`DELETE FROM gastos\nWHERE usuario_id = $1\n  AND id = $2`, [uid, t.id]);
+      await sql(`UPDATE gastos\nSET pluggy_id = $3\nWHERE usuario_id = $1\n  AND id = $2`, [uid, minha.id, t.pluggy_id]);
+      tiradas++;
+    } else {
+      vistas.push(t);
+    }
+  }
+  return tiradas;
 }
 
 /** Primeiro o que a pessoa já usou para essa loja; senão a categoria do banco; senão o palpite pelo nome. */
