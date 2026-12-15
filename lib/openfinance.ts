@@ -174,6 +174,37 @@ const CATEGORIA_BANCO: [RegExp, string][] = [
 ];
 export const categoriaDoBanco = (c: string | null) => (c ? CATEGORIA_BANCO.find(([re]) => re.test(c))?.[1] ?? null : null);
 
+/** Nome comercial do banco a partir do nome da instituição nas contas. */
+const BANCOS: [RegExp, string][] = [
+  [/nu pagamentos|nubank|nu financeira/i, "Nubank"],
+  [/mercado ?pago|mercadopago|mercado livre/i, "Mercado Pago"],
+  [/banco inter|\binter\b/i, "Inter"],
+  [/ita[uú]|iti\b/i, "Itaú"],
+  [/bradesco|next\b/i, "Bradesco"],
+  [/santander/i, "Santander"],
+  [/banco do brasil|\bbb\b/i, "Banco do Brasil"],
+  [/caixa/i, "Caixa"],
+  [/c6/i, "C6 Bank"],
+  [/picpay/i, "PicPay"],
+  [/pagseguro|pagbank/i, "PagBank"],
+  [/neon/i, "Neon"],
+  [/btg/i, "BTG"],
+  [/sicredi/i, "Sicredi"],
+  [/sicoob/i, "Sicoob"],
+  [/banrisul/i, "Banrisul"],
+  [/\bxp\b/i, "XP"],
+  [/will ?bank/i, "Will Bank"],
+  [/original/i, "Original"],
+];
+export function bancoDasContas(contas: { name?: string | null; marketingName?: string | null }[]): string | null {
+  for (const c of contas) {
+    const texto = `${c.name ?? ""} ${c.marketingName ?? ""}`;
+    const achado = BANCOS.find(([re]) => re.test(texto));
+    if (achado) return achado[1];
+  }
+  return null;
+}
+
 /** "platinum" (nome que o Nubank manda) → "Nubank Platinum" */
 function nomeDaConta(banco: string, c: Conta): string {
   const n = (c.marketingName || c.name || "").trim();
@@ -211,7 +242,11 @@ WHERE usuario_id = $1
       [uid, itemId, banco, item.status, item.lastUpdatedAt ?? null, item.consentExpiresAt ?? null, item.error?.message ?? null],
     );
 
-    const { results: contas } = await pluggy<{ results: Conta[] }>(`/accounts?itemId=${encodeURIComponent(itemId)}&type=CREDIT`);
+    const { results: todas } = await pluggy<{ results: Conta[] }>(`/accounts?itemId=${encodeURIComponent(itemId)}`);
+    // pelo Meu Pluggy o "banco" vem como "MeuPluggy": o nome de verdade está nas contas (ex.: "Nu Pagamentos S.A.")
+    if (/meu\s*pluggy/i.test(banco)) banco = bancoDasContas(todas) ?? banco;
+    await sql(`UPDATE pluggy_itens\nSET banco = $3\nWHERE usuario_id = $1\n  AND item_id = $2`, [uid, itemId, banco]);
+    const contas = todas.filter((x) => x.type === "CREDIT");
     const meusCartoes = await sql<{ id: number; nome: string }>(`SELECT id,\n       nome\nFROM cartoes\nWHERE usuario_id = $1\n  AND ativo`, [uid]);
     let lancados = 0;
     let vinculados = 0;
