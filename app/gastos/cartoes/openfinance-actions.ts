@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { exigirUsuario } from "@/lib/auth";
-import { openFinanceConfigurado, sincronizarItem } from "@/lib/openfinance";
+import { openFinanceConfigurado, resumoSync, sincronizarItem } from "@/lib/openfinance";
 
 export type EstadoOF = { erro?: string; ok?: string } | undefined;
 
@@ -25,24 +25,24 @@ export async function conectarItem(_: EstadoOF, fd: FormData): Promise<EstadoOF>
   const r = await sincronizarItem(u.id, itemId);
   revalidatePath("/gastos", "layout");
   if (r.erro) return { erro: r.erro };
-  return { ok: `${r.banco} conectado: ${r.cartoes} ${r.cartoes === 1 ? "cartão" : "cartões"}, ${r.lancados} compras lançadas.` };
+  return { ok: `${r.banco} conectado (${r.cartoes} ${r.cartoes === 1 ? "cartão" : "cartões"}). ${resumoSync(r)}` };
 }
 
 export async function sincronizarAgora(): Promise<EstadoOF> {
   const u = await exigirDono();
   const itens = await sql<{ item_id: string }>(`SELECT item_id\nFROM pluggy_itens\nWHERE usuario_id = $1`, [u.id]);
-  let lancados = 0;
-  let vinculados = 0;
+  const total = { lancados: 0, vinculados: 0, estornados: 0 };
   const erros: string[] = [];
   for (const i of itens) {
     const r = await sincronizarItem(u.id, i.item_id);
-    lancados += r.lancados;
-    vinculados += r.vinculados;
+    total.lancados += r.lancados;
+    total.vinculados += r.vinculados;
+    total.estornados += r.estornados;
     if (r.erro) erros.push(`${r.banco}: ${r.erro}`);
   }
   revalidatePath("/gastos", "layout");
   if (erros.length) return { erro: erros.join(" ") };
-  return { ok: lancados || vinculados ? `${lancados} compras novas lançadas e ${vinculados} conferidas com o que já estava lançado.` : "Tudo em dia. Nenhuma compra nova." };
+  return { ok: resumoSync(total) };
 }
 
 export async function vincularConta(fd: FormData) {
