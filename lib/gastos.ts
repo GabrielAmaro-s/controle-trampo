@@ -66,6 +66,8 @@ export type CartaoResumo = Cartao & {
   em_aberto: number;
   fechamento_atual: string;
   vencimento_atual: string;
+  /** limite e usado vieram do banco (Open Finance) */
+  oficial?: boolean;
 };
 
 export async function listarCartoes(uid: number, soAtivos = false): Promise<Cartao[]> {
@@ -102,7 +104,18 @@ GROUP BY p.cartao_id, p.competencia, fp.cartao_id`,
     [uid],
   );
   const h = hoje();
+  // cartão ligado ao Open Finance: limite e usado de verdade, do banco
+  const doBanco = await sql<{ cartao_id: number; limite: number | null; usado: number | null }>(
+    `SELECT cartao_id,
+       limite::float8 AS limite,
+       usado::float8  AS usado
+FROM pluggy_contas
+WHERE usuario_id = $1
+  AND cartao_id IS NOT NULL`,
+    [uid],
+  );
   return cartoes.map((c) => {
+    const oficial = doBanco.find((b) => b.cartao_id === c.id && b.usado != null);
     const comp = competenciaAtual(h, c.dia_fechamento, c.dia_vencimento);
     const minhas = linhas.filter((l) => l.cartao_id === c.id);
     const datas = datasFatura(comp, c.dia_fechamento, c.dia_vencimento);
@@ -110,7 +123,9 @@ GROUP BY p.cartao_id, p.competencia, fp.cartao_id`,
       ...c,
       comp_atual: comp,
       fatura_atual: minhas.find((l) => l.competencia === comp)?.total ?? 0,
-      em_aberto: minhas.filter((l) => !l.paga).reduce((a, l) => a + l.total, 0),
+      em_aberto: oficial ? Number(oficial.usado) : minhas.filter((l) => !l.paga).reduce((a, l) => a + l.total, 0),
+      limite: oficial?.limite != null ? Number(oficial.limite) : c.limite,
+      oficial: Boolean(oficial),
       fechamento_atual: datas.fechamento,
       vencimento_atual: datas.vencimento,
     };
