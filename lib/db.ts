@@ -245,6 +245,34 @@ CREATE TABLE IF NOT EXISTS integracao_tokens (
   criado_em   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   usado_em    TIMESTAMPTZ
 );
+CREATE TABLE IF NOT EXISTS pluggy_itens (
+  id                SERIAL PRIMARY KEY,
+  usuario_id        INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  item_id           TEXT NOT NULL UNIQUE,
+  banco             TEXT,
+  status            TEXT,
+  atualizado_banco  TIMESTAMPTZ,
+  consentimento_ate TIMESTAMPTZ,
+  ultima_sync       TIMESTAMPTZ,
+  erro              TEXT,
+  criado_em         TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS pluggy_contas (
+  id            SERIAL PRIMARY KEY,
+  usuario_id    INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  item_id       TEXT NOT NULL REFERENCES pluggy_itens(item_id) ON DELETE CASCADE,
+  account_id    TEXT NOT NULL UNIQUE,
+  nome          TEXT NOT NULL,
+  final         TEXT,
+  cartao_id     INT REFERENCES cartoes(id) ON DELETE SET NULL,
+  limite        NUMERIC(12,2),
+  disponivel    NUMERIC(12,2),
+  usado         NUMERIC(12,2),
+  vencimento    DATE,
+  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE gastos ADD COLUMN IF NOT EXISTS pluggy_id TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS gastos_pluggy_id ON gastos (usuario_id, pluggy_id) WHERE pluggy_id IS NOT NULL;
 `;
 
 /**
