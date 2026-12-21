@@ -11,6 +11,8 @@ export type DadosEmissor = {
   garantia_dias: number;
   garantia_texto: string;
   pix: string;
+  /** PNG da assinatura (data URL), desenhado no lugar da linha de assinatura */
+  assinatura: string;
 };
 
 export const GARANTIA_PADRAO =
@@ -41,10 +43,25 @@ WHERE usuario_id = $1
     garantia_dias: Number.isFinite(dias) && dias >= 0 ? dias : 30,
     garantia_texto: c.garantia_texto ?? GARANTIA_PADRAO,
     pix: c.pix ?? "",
+    assinatura: c.assinatura ?? "",
   };
 }
 
-export async function salvarEmissor(uid: number, d: DadosEmissor) {
+export async function salvarAssinatura(uid: number, dataUrl: string | null) {
+  if (!dataUrl) {
+    await sql(`DELETE FROM config\nWHERE usuario_id = $1\n  AND chave = 'recibo_assinatura'`, [uid]);
+    return;
+  }
+  await sql(
+    `INSERT INTO config (usuario_id, chave, valor)
+VALUES ($1, 'recibo_assinatura', $2)
+ON CONFLICT (usuario_id, chave) DO UPDATE
+SET valor = EXCLUDED.valor`,
+    [uid, dataUrl],
+  );
+}
+
+export async function salvarEmissor(uid: number, d: Omit<DadosEmissor, "assinatura">) {
   const pares = CHAVES.map((k) => [`recibo_${k}`, String(d[k] ?? "")]);
   await sql(
     `INSERT INTO config (usuario_id, chave, valor)

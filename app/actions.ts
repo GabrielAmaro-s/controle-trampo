@@ -1,6 +1,7 @@
 "use server";
 
 import { etapaValida } from "@/lib/status";
+import { documentoCliente } from "@/lib/cpf";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
@@ -112,8 +113,11 @@ export async function salvarServico(_: unknown, form: FormData): Promise<{ erro?
   const equipamento = texto(form.get("equipamento")) || null;
   const status = etapaValida(form.get("status")) ?? "entregue";
   const telefone = texto(form.get("telefone")).replace(/[^\d+() -]/g, "").slice(0, 25) || null;
+  const doc = documentoCliente(form.get("cpf"));
+  if ("erro" in doc) return { erro: doc.erro };
+  const cpf = doc.ok;
 
-  const valores = [u.id, data, cliente, descricao, peca, custoPeca, acrescimo, valorPeca, valorServico, outros, pago, obs, equipamento, status, telefone];
+  const valores = [u.id, data, cliente, descricao, peca, custoPeca, acrescimo, valorPeca, valorServico, outros, pago, obs, equipamento, status, telefone, cpf];
   let salvoId = id;
   if (id) {
     await sql(
@@ -132,15 +136,16 @@ SET data          = $2,
     equipamento   = $13,
     status_em     = CASE WHEN status <> $14 THEN NOW() ELSE status_em END,
     status        = $14,
-    telefone      = $15
+    telefone      = $15,
+    cpf           = $16
 WHERE usuario_id = $1
-  AND id = $16`,
+  AND id = $17`,
       [...valores, id],
     );
   } else {
     const [novo] = await sql<{ id: number }>(
-      `INSERT INTO servicos (usuario_id, data, cliente, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos, pago, observacao, equipamento, status, telefone, status_em)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW())
+      `INSERT INTO servicos (usuario_id, data, cliente, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos, pago, observacao, equipamento, status, telefone, cpf, status_em)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, NOW())
 RETURNING id`,
       valores,
     );

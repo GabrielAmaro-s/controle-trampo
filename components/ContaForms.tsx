@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { salvarPerfil, alterarSenha, alterarModulos, salvarDadosRecibo } from "@/app/conta/actions";
+import { salvarPerfil, alterarSenha, alterarModulos, salvarDadosRecibo, salvarAssinaturaRecibo } from "@/app/conta/actions";
 import EscolhaModulos from "@/components/EscolhaModulos";
 import type { Modulos } from "@/lib/jwt";
 
@@ -120,6 +120,36 @@ export function ReciboConfigForm({ d }: { d: { titulo: string; nome: string; doc
       <p className="dica">Coloque 0 dias para o recibo sair sem garantia.</p>
       <Msg e={e} />
       <div className="acoes"><button className="btn primario" disabled={env}>Salvar dados do recibo</button></div>
+    </form>
+  );
+}
+
+export function AssinaturaForm({ atual }: { atual: string }) {
+  const [e, acao, env] = useActionState(salvarAssinaturaRecibo, {});
+  return (
+    <form action={acao} className="form">
+      {atual ? (
+        <div className="assinatura-previa">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={atual} alt="Sua assinatura" />
+        </div>
+      ) : (
+        <p className="muted">Nenhuma assinatura ainda. O recibo sai com a linha para assinar à mão.</p>
+      )}
+      <label>
+        {atual ? "Trocar assinatura" : "Foto ou imagem da assinatura"}
+        <input type="file" name="arquivo" accept="image/png,image/jpeg,image/webp,image/heic" />
+      </label>
+      <p className="dica">Assine numa folha branca com caneta escura e tire a foto de perto, só da assinatura. O fundo some sozinho.</p>
+      <Msg e={e} />
+      <div className="acoes">
+        <button className="btn primario" disabled={env}>{env ? "Salvando..." : "Salvar assinatura"}</button>
+        {atual ? (
+          <button className="btn" name="remover" value="1" disabled={env}>
+            Remover
+          </button>
+        ) : null}
+      </div>
     </form>
   );
 }

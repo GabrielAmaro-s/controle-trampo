@@ -8,6 +8,7 @@ export type DadosRecibo = {
   servico: {
     data: string;
     cliente: string;
+    cpf?: string | null;
     descricao: string;
     equipamento: string | null;
     peca: string | null;
@@ -86,6 +87,7 @@ const s = StyleSheet.create({
   garantiaTxt: { fontSize: 9, color: "#334155", lineHeight: 1.5 },
   assinaturas: { marginTop: 40, alignItems: "center" },
   localData: { marginBottom: 34, fontSize: 10 },
+  assinaturaImg: { width: 260, maxHeight: 70, objectFit: "contain", marginTop: -28, marginBottom: 4 },
   traco: { width: 260, borderTopWidth: 1, borderTopColor: ESCURO, marginBottom: 4 },
   rodape: { position: "absolute", bottom: 24, left: 46, right: 46, flexDirection: "row", justifyContent: "space-between", fontSize: 7.5, color: "#94a3b8" },
 });
@@ -147,6 +149,7 @@ function ReciboPdf({ numero, emissao, emissor, servico, extenso, pix }: DadosRec
           <View style={s.campo}>
             <Text style={s.rotulo}>Cliente</Text>
             <Text style={s.valorCampo}>{servico.cliente}</Text>
+            {servico.cpf ? <Text style={s.pequeno}>{servico.cpf.length > 14 ? "CNPJ" : "CPF"} {servico.cpf}</Text> : null}
           </View>
           {servico.equipamento ? (
             <View style={s.campo}>
@@ -196,12 +199,14 @@ function ReciboPdf({ numero, emissao, emissor, servico, extenso, pix }: DadosRec
         <Text style={s.declaracao}>
           {servico.pago ? (
             <>
-              Recebi de <Text style={{ fontFamily: "Helvetica-Bold" }}>{servico.cliente}</Text> a importância de{" "}
+              Recebi de <Text style={{ fontFamily: "Helvetica-Bold" }}>{servico.cliente}</Text>
+              {servico.cpf ? `, ${servico.cpf.length > 14 ? "CNPJ" : "CPF"} ${servico.cpf},` : ""} a importância de{" "}
               <Text style={{ fontFamily: "Helvetica-Bold" }}>{brl(servico.total)}</Text> ({extenso}), referente aos serviços descritos acima.
             </>
           ) : (
             <>
-              Serviço prestado a <Text style={{ fontFamily: "Helvetica-Bold" }}>{servico.cliente}</Text>, no valor de{" "}
+              Serviço prestado a <Text style={{ fontFamily: "Helvetica-Bold" }}>{servico.cliente}</Text>
+              {servico.cpf ? `, ${servico.cpf.length > 14 ? "CNPJ" : "CPF"} ${servico.cpf}` : ""}, no valor de{" "}
               <Text style={{ fontFamily: "Helvetica-Bold" }}>{brl(servico.total)}</Text> ({extenso}), ainda a pagar.
             </>
           )}
@@ -240,7 +245,11 @@ function ReciboPdf({ numero, emissao, emissor, servico, extenso, pix }: DadosRec
             {emissor.cidade ? `${emissor.cidade}, ` : ""}
             {dataExtenso(emissao)}.
           </Text>
-          <View style={s.traco} />
+          {emissor.assinatura ? (
+            <Image src={emissor.assinatura} style={s.assinaturaImg} />
+          ) : (
+            <View style={s.traco} />
+          )}
           <Text style={{ fontFamily: "Helvetica-Bold" }}>{nomeEmissor}</Text>
           {emissor.documento ? <Text style={s.pequeno}>{contato.split("  ·  ")[0]}</Text> : null}
         </View>

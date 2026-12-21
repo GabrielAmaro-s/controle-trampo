@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useRef, useState } from "react";
+import { documentoCliente } from "@/lib/cpf";
 import { ETAPAS } from "@/lib/status";
 import { salvarServico } from "@/app/actions";
 import type { Servico } from "@/lib/db";
@@ -24,13 +25,15 @@ type Props = {
   descricoes: string[];
   acrescimoPadrao: number;
   telefones?: Record<string, string>;
+  cpfs?: Record<string, string>;
   estoque?: { id: number; nome: string; quantidade: number; custo_medio: number }[];
 };
 
-export default function ServicoForm({ servico, hoje, clientes, descricoes, acrescimoPadrao, telefones = {}, estoque = [] }: Props) {
+export default function ServicoForm({ servico, hoje, clientes, descricoes, acrescimoPadrao, telefones = {}, cpfs = {}, estoque = [] }: Props) {
   const pecaRef = useRef<HTMLInputElement>(null);
   const [estado, acao, enviando] = useActionState(salvarServico, {});
   const [fone, setFone] = useState(servico?.telefone ?? "");
+  const [cpf, setCpf] = useState(servico?.cpf ?? "");
   const [custo, setCusto] = useState(servico ? fmt(servico.custo_peca) : "");
   const [pct, setPct] = useState(servico ? fmtPct(servico.acrescimo_pct) : fmtPct(acrescimoPadrao));
   const [valorPeca, setValorPeca] = useState(servico ? fmt(servico.valor_peca) : "");
@@ -71,12 +74,34 @@ export default function ServicoForm({ servico, hoje, clientes, descricoes, acres
             onChange={(e) => {
               const t = telefones[e.target.value.trim().toLowerCase()];
               if (t && !fone) setFone(t);
+              const d = cpfs[e.target.value.trim().toLowerCase()];
+              if (d && !cpf) setCpf(d);
             }}
           />
         </label>
         <label>
           WhatsApp do cliente <span className="muted">(opcional)</span>
           <input name="telefone" type="tel" inputMode="tel" value={fone} onChange={(e) => setFone(e.target.value)} placeholder="(53) 99999-9999" autoComplete="off" />
+        </label>
+        <label>
+          CPF do cliente <span className="muted">(opcional, sai no recibo)</span>
+          <input
+            name="cpf"
+            inputMode="numeric"
+            value={cpf}
+            onChange={(e) => {
+              setCpf(e.target.value);
+              const r = documentoCliente(e.target.value);
+              e.target.setCustomValidity("erro" in r ? r.erro : "");
+            }}
+            onBlur={(e) => {
+              const r = documentoCliente(e.target.value);
+              if ("ok" in r && r.ok) setCpf(r.ok);
+            }}
+            placeholder="000.000.000-00"
+            maxLength={18}
+            autoComplete="off"
+          />
         </label>
       </div>
 
