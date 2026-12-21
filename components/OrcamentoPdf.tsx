@@ -1,5 +1,6 @@
 import type * as ReactPdf from "@react-pdf/renderer";
 import type { DadosEmissor } from "@/lib/recibo";
+import { documentoFormatado } from "@/lib/cpf";
 import type { Orcamento } from "@/lib/orcamentos";
 
 const VERDE = "#0f766e";
@@ -49,7 +50,7 @@ export function criarOrcamentoPdf(R: typeof ReactPdf) {
   return function OrcamentoPdf({ o, emissor }: { o: Orcamento; emissor: DadosEmissor }) {
     const num = String(o.numero).padStart(4, "0");
     const nome = emissor.nome || "Prestador de serviço";
-    const contato = [emissor.documento && (emissor.documento.replace(/\D/g, "").length > 11 ? `CNPJ ${emissor.documento}` : `CPF ${emissor.documento}`), emissor.telefone, emissor.email]
+    const contato = [emissor.documento && documentoFormatado(emissor.documento), emissor.telefone, emissor.email]
       .filter(Boolean)
       .join("  ·  ");
     return (

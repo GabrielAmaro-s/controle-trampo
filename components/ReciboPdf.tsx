@@ -1,5 +1,6 @@
 import type * as ReactPdf from "@react-pdf/renderer";
 import type { DadosEmissor } from "@/lib/recibo";
+import { documentoFormatado } from "@/lib/cpf";
 
 export type DadosRecibo = {
   numero: number;
@@ -87,8 +88,9 @@ const s = StyleSheet.create({
   garantiaTxt: { fontSize: 9, color: "#334155", lineHeight: 1.5 },
   assinaturas: { marginTop: 40, alignItems: "center" },
   localData: { marginBottom: 34, fontSize: 10 },
-  assinaturaImg: { width: 260, maxHeight: 70, objectFit: "contain", marginTop: -28, marginBottom: 4 },
+  assinaturaImg: { width: 200, height: 66, objectFit: "contain", marginTop: -26, marginBottom: -24 },
   traco: { width: 260, borderTopWidth: 1, borderTopColor: ESCURO, marginBottom: 4 },
+  tracoComAssinatura: { marginBottom: 26 },
   rodape: { position: "absolute", bottom: 24, left: 46, right: 46, flexDirection: "row", justifyContent: "space-between", fontSize: 7.5, color: "#94a3b8" },
 });
 
@@ -122,7 +124,7 @@ function ReciboPdf({ numero, emissao, emissor, servico, extenso, pix }: DadosRec
   const titulo = emissor.titulo.trim() || (servico.pago ? "RECIBO" : "COMPROVANTE");
   const tamTitulo = titulo.length <= 12 ? 20 : titulo.length <= 20 ? 16 : 13;
   const fimGarantia = somaDias(servico.data, emissor.garantia_dias);
-  const contato = [emissor.documento && (emissor.documento.replace(/\D/g, "").length > 11 ? `CNPJ ${emissor.documento}` : `CPF ${emissor.documento}`), emissor.telefone, emissor.email]
+  const contato = [emissor.documento && documentoFormatado(emissor.documento), emissor.telefone, emissor.email]
     .filter(Boolean)
     .join("  ·  ");
   const nomeEmissor = emissor.nome || "Prestador de serviço";
@@ -245,11 +247,8 @@ function ReciboPdf({ numero, emissao, emissor, servico, extenso, pix }: DadosRec
             {emissor.cidade ? `${emissor.cidade}, ` : ""}
             {dataExtenso(emissao)}.
           </Text>
-          {emissor.assinatura ? (
-            <Image src={emissor.assinatura} style={s.assinaturaImg} />
-          ) : (
-            <View style={s.traco} />
-          )}
+          {emissor.assinatura ? <Image src={emissor.assinatura} style={s.assinaturaImg} /> : null}
+          <View style={emissor.assinatura ? [s.traco, s.tracoComAssinatura] : s.traco} />
           <Text style={{ fontFamily: "Helvetica-Bold" }}>{nomeEmissor}</Text>
           {emissor.documento ? <Text style={s.pequeno}>{contato.split("  ·  ")[0]}</Text> : null}
         </View>
