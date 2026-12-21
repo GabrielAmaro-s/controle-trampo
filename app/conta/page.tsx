@@ -1,7 +1,7 @@
 import Shell from "@/components/Shell";
 import AtivarNotificacoes from "@/components/AtivarNotificacoes";
 import EscolhaTema from "@/components/EscolhaTema";
-import { PerfilForm, SenhaForm, ModulosForm, ReciboConfigForm } from "@/components/ContaForms";
+import { PerfilForm, SenhaForm, ModulosForm, ReciboConfigForm, AssinaturaForm } from "@/components/ContaForms";
 import { dadosEmissor } from "@/lib/recibo";
 import { usaProfissional } from "@/lib/jwt";
 import { alternarCadastro, sairDeTodos } from "@/app/conta/actions";
@@ -55,6 +55,14 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
           <h2>Dados do recibo</h2>
           <p className="muted mb">O que aparece no cabeçalho dos recibos e na garantia.</p>
           <ReciboConfigForm d={emissor} />
+        </section>
+      )}
+
+      {emissor && (
+        <section className="card" id="assinatura">
+          <h2>Assinatura no recibo</h2>
+          <p className="muted mb">Sai em cima do seu nome, no fim do recibo.</p>
+          <AssinaturaForm atual={emissor.assinatura} />
         </section>
       )}
 

@@ -12,12 +12,12 @@ const ABAS: { nome: string; modulo: "pessoal" | "profissional" | null; sql: stri
   {
     nome: "Serviços",
     modulo: "profissional",
-    sql: `SELECT data, cliente, telefone, equipamento, status, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos,
+    sql: `SELECT data, cliente, cpf, telefone, equipamento, status, descricao, peca, custo_peca, acrescimo_pct, valor_peca, valor_servico, outros_custos,
        valor_peca + valor_servico AS total, valor_peca + valor_servico - custo_peca - outros_custos AS lucro, pago, recibo_numero, observacao
 FROM servicos
 WHERE usuario_id = $1
 ORDER BY data, id`,
-    colunas: [t("Data", "data", "data"), t("Cliente", "cliente", "texto", 24), t("WhatsApp", "telefone", "texto", 16), t("Equipamento", "equipamento", "texto", 22), t("Situação", "status", "texto", 12), t("Serviço", "descricao", "texto", 32), t("Peça", "peca", "texto", 22), t("Custo da peça", "custo_peca", "moeda"), t("Acréscimo %", "acrescimo_pct", "pct"), t("Peça ao cliente", "valor_peca", "moeda"), t("Mão de obra", "valor_servico", "moeda"), t("Outros gastos", "outros_custos", "moeda"), t("Total", "total", "moeda"), t("Lucro", "lucro", "moeda"), t("Pago", "pago", "simnao"), t("Recibo Nº", "recibo_numero", "num"), t("Observação", "observacao", "texto", 30)],
+    colunas: [t("Data", "data", "data"), t("Cliente", "cliente", "texto", 24), t("CPF", "cpf", "texto", 16), t("WhatsApp", "telefone", "texto", 16), t("Equipamento", "equipamento", "texto", 22), t("Situação", "status", "texto", 12), t("Serviço", "descricao", "texto", 32), t("Peça", "peca", "texto", 22), t("Custo da peça", "custo_peca", "moeda"), t("Acréscimo %", "acrescimo_pct", "pct"), t("Peça ao cliente", "valor_peca", "moeda"), t("Mão de obra", "valor_servico", "moeda"), t("Outros gastos", "outros_custos", "moeda"), t("Total", "total", "moeda"), t("Lucro", "lucro", "moeda"), t("Pago", "pago", "simnao"), t("Recibo Nº", "recibo_numero", "num"), t("Observação", "observacao", "texto", 30)],
   },
   {
     nome: "Suprimentos",

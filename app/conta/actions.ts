@@ -94,3 +94,27 @@ export async function salvarDadosRecibo(_: unknown, form: FormData): Promise<R> 
   revalidatePath("/conta");
   return { ok: "Dados do recibo salvos." };
 }
+
+export async function salvarAssinaturaRecibo(_: unknown, form: FormData): Promise<R> {
+  const u = await exigirUsuario("profissional");
+  const { salvarAssinatura } = await import("@/lib/recibo");
+  if (form.get("remover") === "1") {
+    await salvarAssinatura(u.id, null);
+    revalidatePath("/conta");
+    return { ok: "Assinatura removida. O recibo volta a sair com a linha para assinar à mão." };
+  }
+  const arquivo = form.get("arquivo");
+  if (!(arquivo instanceof File) || arquivo.size === 0) return { erro: "Escolha a foto ou o arquivo da sua assinatura." };
+  if (arquivo.size > 5 * 1024 * 1024) return { erro: "A imagem passa de 5 MB. Tente uma foto menor." };
+  if (!/^image\/(png|jpe?g|webp|heic|heif)$/i.test(arquivo.type)) return { erro: "Use uma imagem PNG, JPG ou WEBP." };
+  try {
+    const { prepararAssinatura } = await import("@/lib/assinatura");
+    const url = await prepararAssinatura(Buffer.from(await arquivo.arrayBuffer()));
+    if (url.length > 400_000) return { erro: "Não consegui reduzir essa imagem. Tente uma foto só da assinatura, mais de perto." };
+    await salvarAssinatura(u.id, url);
+  } catch {
+    return { erro: "Não consegui ler essa imagem. Tente outra foto, em PNG ou JPG." };
+  }
+  revalidatePath("/conta");
+  return { ok: "Assinatura salva. Ela já sai nos próximos recibos." };
+}

@@ -8,6 +8,8 @@ const fontesPdf = ["./node_modules/pdfkit/js/standard-fonts/**/*", "./node_modul
 const nextConfig: NextConfig = {
   // o gerador de PDF roda direto do node_modules (não empacotado)
   serverExternalPackages: ["pdfkit", "@react-pdf/renderer", "web-push", "exceljs"],
+  // a foto da assinatura passa pelo formulário da conta
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   outputFileTracingIncludes: {
     "/api/recibo/[id]": fontesPdf,
     "/api/orcamento/[id]": fontesPdf,

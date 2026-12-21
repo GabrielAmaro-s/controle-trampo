@@ -18,6 +18,7 @@ class _NovoServicoState extends State<NovoServico> {
   final _form = GlobalKey<FormState>();
   final _cliente = TextEditingController();
   final _telefone = TextEditingController();
+  final _cpf = TextEditingController();
   final _equipamento = TextEditingController();
   final _descricao = TextEditingController();
   final _valorServico = TextEditingController();
@@ -31,7 +32,7 @@ class _NovoServicoState extends State<NovoServico> {
 
   @override
   void dispose() {
-    for (final c in [_cliente, _telefone, _equipamento, _descricao, _valorServico, _peca, _custoPeca, _valorPeca]) {
+    for (final c in [_cliente, _telefone, _cpf, _equipamento, _descricao, _valorServico, _peca, _custoPeca, _valorPeca]) {
       c.dispose();
     }
     super.dispose();
@@ -47,6 +48,7 @@ class _NovoServicoState extends State<NovoServico> {
       await api.post('/servicos', {
         'cliente': _cliente.text.trim(),
         'telefone': _telefone.text.trim(),
+        'cpf': _cpf.text.trim(),
         'equipamento': _equipamento.text.trim(),
         'descricao': _descricao.text.trim(),
         'valor_servico': lerValor(_valorServico.text),
@@ -82,6 +84,8 @@ class _NovoServicoState extends State<NovoServico> {
           ),
           const SizedBox(height: 12),
           TextFormField(controller: _telefone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'WhatsApp do cliente (opcional)')),
+          const SizedBox(height: 12),
+          TextFormField(controller: _cpf, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'CPF do cliente (opcional)', hintText: '000.000.000-00')),
           const SizedBox(height: 12),
           TextFormField(controller: _equipamento, decoration: const InputDecoration(labelText: 'Equipamento (opcional)', hintText: 'Ex.: Notebook Dell, impressora Epson')),
           const SizedBox(height: 12),

@@ -153,6 +153,7 @@ ALTER TABLE servicos ADD COLUMN IF NOT EXISTS status_em TIMESTAMPTZ;
 ALTER TABLE servicos ADD COLUMN IF NOT EXISTS acompanhamento TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS servicos_acompanhamento_idx ON servicos (acompanhamento) WHERE acompanhamento IS NOT NULL;
 ALTER TABLE servicos ADD COLUMN IF NOT EXISTS telefone TEXT;
+ALTER TABLE servicos ADD COLUMN IF NOT EXISTS cpf TEXT;
 CREATE TABLE IF NOT EXISTS orcamentos (
   id            SERIAL PRIMARY KEY,
   usuario_id    INT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
@@ -347,6 +348,7 @@ export type Servico = {
   status: string;
   acompanhamento: string | null;
   telefone: string | null;
+  cpf: string | null;
   total: number;
   custo_total: number;
   lucro: number;
@@ -370,6 +372,7 @@ SELECT id,
        status,
        acompanhamento,
        telefone,
+       cpf,
        (valor_peca + valor_servico)::float8           AS total,
        (custo_peca + outros_custos)::float8           AS custo_total,
        (valor_peca + valor_servico - custo_peca - outros_custos)::float8 AS lucro

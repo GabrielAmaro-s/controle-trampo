@@ -909,3 +909,6 @@ html.escuro .bt-recibo.link-whats { color: #4ade80; border-color: rgba(74, 222, 
 .linha-form input { flex: 1 1 260px; }
 .link-perigo { background: none; border: 0; color: var(--erro, #dc2626); cursor: pointer; padding: 0; font-size: 13px; text-decoration: underline; }
 @media (max-width: 640px) { .of-vinculo select { min-width: 0; width: 100%; } .of-vinculo, .of-vinculo label { width: 100%; } }
+
+.assinatura-previa { background: #fff; border: 1px solid var(--borda, #e2e8f0); border-radius: 10px; padding: 12px; display: flex; justify-content: center; }
+.assinatura-previa img { max-width: 320px; max-height: 110px; object-fit: contain; }
