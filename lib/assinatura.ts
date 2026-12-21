@@ -6,7 +6,7 @@ import sharp from "sharp";
  * Devolve um data URL pronto para guardar e desenhar no recibo.
  */
 export async function prepararAssinatura(entrada: Buffer): Promise<string> {
-  const base = sharp(entrada, { failOn: "none" }).rotate().resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true });
+  const base = sharp(entrada, { failOn: "none" }).rotate().flatten({ background: "#ffffff" }).resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true });
   const { data, info } = await base.clone().greyscale().normalise().raw().toBuffer({ resolveWithObject: true });
 
   // papel claro some; traço escuro fica opaco; meio-termo suaviza a borda
@@ -16,9 +16,10 @@ export async function prepararAssinatura(entrada: Buffer): Promise<string> {
   for (let i = 0; i < info.width * info.height; i++) {
     const v = data[i];
     const a = v >= CLARO ? 0 : v <= ESCURO ? 255 : Math.round(((CLARO - v) / (CLARO - ESCURO)) * 255);
-    rgba[i * 4] = 17;
-    rgba[i * 4 + 1] = 24;
-    rgba[i * 4 + 2] = 39;
+    // azul-marinho de caneta
+    rgba[i * 4] = 28;
+    rgba[i * 4 + 1] = 52;
+    rgba[i * 4 + 2] = 110;
     rgba[i * 4 + 3] = a;
   }
 

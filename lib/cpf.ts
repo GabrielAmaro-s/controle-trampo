@@ -19,3 +19,11 @@ function cpfValido(d: string) {
   }
   return true;
 }
+
+/** "CPF 000.000.000-00" ou "CNPJ 00.000.000/0000-00"; outro formato sai como foi digitado. */
+export const documentoFormatado = (doc: string) => {
+  const d = doc.replace(/\D/g, "");
+  if (d.length === 14) return `CNPJ ${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}`;
+  if (d.length === 11) return `CPF ${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+  return d.length > 11 ? `CNPJ ${doc}` : `CPF ${doc}`;
+};
